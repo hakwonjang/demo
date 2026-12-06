@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="demo.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2a1810">
+<title>휴학·복학 처리</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe6;font-family:'Noto Sans KR',sans-serif;color:#2a1810}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:20px;margin:4px 0 4px}
+.sub{font-size:13px;color:#7a6555;margin:0 0 14px;line-height:1.55}
+.back{display:inline-block;margin-bottom:10px;color:#7a6555;text-decoration:none;font-size:14px}
+h2{font-size:15px;margin:18px 0 8px}
+.it{background:#fff;border-radius:16px;padding:14px;margin-bottom:10px;border:1.5px solid #e6d8c6}
+.it.w{border-color:#e7c46a}.it.x{border-color:#9fb4e6}.it.b{border-color:#7fc493}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hd b{font-size:17px}.hd a{font-size:13px;color:#7a6555;text-decoration:none}
+.pill{font-size:12px;font-weight:900;padding:3px 9px;border-radius:99px;background:#e7c46a;color:#4a3300;white-space:nowrap}
+.pill.x{background:#3d5fb8;color:#fff}.pill.b{background:#256b3a;color:#fff}.pill.r{background:#eee3d6;color:#5a4636}
+.ls{margin:10px 0 0;background:#f8f2ea;border-radius:12px;padding:8px 12px}
+.ls div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px;border-bottom:1px dashed #e6d8c6}
+.ls div:last-child{border:0}.ls span{color:#7a6555;flex:none}.ls b{text-align:right;font-weight:700}.ls small{color:#7a6555;font-weight:500}
+.bt{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:12px}
+.bt button{min-height:46px;border-radius:12px;border:0;font-family:inherit;font-weight:900;font-size:15px;background:#2a1810;color:#fff;cursor:pointer}
+.bt button.g{background:#fff;border:1.5px solid #e6d8c6;color:#7a6555}
+.bt button:disabled{opacity:.5}
+.note{font-size:12.5px;color:#7a6555;margin:8px 0 0;line-height:1.5}
+.em{font-size:13.5px;color:#7a6555;background:#fff;border-radius:12px;padding:14px;margin:0}
+#msg{text-align:center;font-size:13.5px;color:#7a6555;margin:10px 0;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./#student">‹ 학원 앱으로</a>
+<h1>⏸ 휴학·복학 처리</h1>
+<p class="sub">학생이 앱에서 보낸 신청이에요. 확인을 누르면 수강등록 탭의 상태와 일정이 바뀌고, 학생에게 알림이 가요.</p>
+<div id="msg">불러오는 중…</div>
+<div id="list"></div>
+</div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbyrBA9Xri4Y8Pq6DbDbLxwt8Rs8w3vf2Sr0VZ21zIxoqg5754JKasoVl4ZiAynYQRlagA/exec";
+const $=id=>document.getElementById(id);
+let TK="";try{TK=localStorage.getItem("gjat")||""}catch(_){}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md=s=>{const m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/);if(!m)return esc(s||"");const t=new Date(+m[1],m[2]-1,+m[3]);return (+m[2])+"/"+(+m[3])+"("+"일월화수목금토"[t.getDay()]+")"};
+const addM=(d,m)=>{const a=String(d).split("-").map(Number);return new Date(Date.UTC(a[0],a[1]-1+Number(m),a[2])).toISOString().slice(0,10)};
+const t5=t=>String(t||"").slice(0,5);
+const post=o=>fetch(API,{method:"POST",body:JSON.stringify(Object.assign({k:TK},o))}).then(r=>r.json());
+let L=[];
+const tgL=tg=>(tg||[]).map(t=>`<div><span>${esc(t.course||"")}</span><b>${t.room?esc(t.room)+" "+esc(t.day)+" "+t5(t.time)+"<br>":""}<small>${t.start?md(t.start)+" ~ "+md(t.end):"일정 배정 전"}</small></b></div>`).join("");
+const plL=pl=>(pl||[]).map(t=>`<div><span>${esc(t.course||"")}</span><b>${t.none?`<small style="color:#b4521f">개강반 직접 배정 필요</small>`:`${md(t.start)} ~ ${md(t.end)}<br><small>${esc(t.room)} ${esc(t.day)} ${t5(t.time)}</small>`}</b></div>`).join("");
+function card(x,i){
+ const tel=String(x.tel||"").replace(/\D/g,"");
+ const head=`<div class="hd"><b>${esc(x.n)}</b>${tel?`<a href="tel:${tel}">📞 ${esc(x.tel)}</a>`:""}</div>`;
+ if(x.st==="휴학 확인 중")return `<div class="it w">${head}<div style="margin-top:6px"><span class="pill">휴학 신청</span></div><div class="ls"><div><span>휴학 시작</span><b>${md(x.start)}</b></div><div><span>휴학 기간</span><b>${x.m}개월</b></div><div><span>복학 예정</span><b>${md(x.back)}</b></div></div><div class="ls">${tgL(x.tg)}</div><div class="bt"><button data-ok="${i}">휴학 확정</button><button class="g" data-no="${i}">반려</button></div><p class="note">확정하면 위 과정들의 상태가 '휴학'으로 바뀌어요.</p></div>`;
+ if(x.st==="연장 확인 중")return `<div class="it x">${head}<div style="margin-top:6px"><span class="pill x">휴학 연장 신청</span></div><div class="ls"><div><span>지금 복학 예정</span><b>${md(x.back)}</b></div><div><span>연장 후 복학 예정</span><b>${md(addM(x.back,x.m))} (+${x.m}개월)</b></div></div><div class="bt"><button data-ok="${i}">연장 확정</button><button class="g" data-no="${i}">반려</button></div></div>`;
+ if(x.st==="복학 배정 대기"){const need=(x.plan||[]).filter(t=>t.none).length;
+  return `<div class="it b">${head}<div style="margin-top:6px"><span class="pill b">복학 신청</span></div><div class="ls">${plL(x.plan)}</div><div class="bt"><button data-ok="${i}">복학 배정 완료</button><button class="g" data-no="${i}">반려</button></div><p class="note">배정 완료를 누르면 수강등록 탭의 강의실·요일·시간·기간이 위 일정으로 바뀌고 상태가 '수강'이 돼요.${need?` 개강반이 없는 ${need}과정은 상태 '대기'로 두니 직접 일정을 넣어 주세요.`:""}</p></div>`}
+ return `<div class="it">${head}<div style="margin-top:6px"><span class="pill r">휴학 중 · ${x.dleft>0?"복학 D-"+x.dleft:"복학일 지남"}</span></div><div class="ls"><div><span>휴학 기간</span><b>${md(x.start)} ~ ${md(x.back)}</b></div>${tgL(x.tg)}</div></div>`;
+}
+function draw(){
+ const a=L.filter(x=>x.st!=="휴학 중"),b=L.filter(x=>x.st==="휴학 중");
+ $("list").innerHTML=`<h2>처리할 신청 ${a.length}건</h2>${a.length?a.map(x=>card(x,L.indexOf(x))).join(""):`<p class="em">지금 처리할 신청이 없어요.</p>`}<h2>휴학 중인 학생 ${b.length}명</h2>${b.length?b.map(x=>card(x,L.indexOf(x))).join(""):`<p class="em">휴학 중인 학생이 없어요.</p>`}`;
+}
+async function load(){
+ if(!TK){$("msg").textContent="학원 앱 수강생 화면에서 관리자 모드로 들어온 뒤 이 화면을 열어 주세요.";return}
+ try{const j=await post({a:"hkq"});if(j.auth===false){$("msg").textContent="관리자 확인이 끝났어요. 학원 앱에서 관리자 모드로 다시 들어와 주세요.";return}
+  L=j.list||[];$("msg").textContent="";draw()}catch(_){$("msg").textContent="불러오지 못했어요. 잠시 후 다시 열어 주세요."}
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-ok],[data-no]");if(!b)return;
+ const ok=b.hasAttribute("data-ok"),x=L[+(ok?b.dataset.ok:b.dataset.no)];if(!x)return;
+ const what=ok?{"휴학 확인 중":"휴학을 확정","연장 확인 중":"연장을 확정","복학 배정 대기":"복학 배정을 완료"}[x.st]:"이 신청을 반려";
+ if(!confirm(x.n+" 학생의 "+what+"할까요?"))return;
+ b.disabled=true;$("msg").textContent="처리 중…";
+ try{const j=await post({a:"hkd",r:x.r,n:x.n,x:ok?"ok":"no"});
+  if(j.ok){$("msg").textContent=ok?(x.st==="휴학 확인 중"?`휴학 확정 완료 (수강등록 ${j.n}줄 변경)`:x.st==="복학 배정 대기"?`복학 배정 완료 (수강등록 ${j.n}줄 변경${j.need?", 직접 배정 필요 "+j.need:""})`:"연장 확정 완료"):"반려했어요.";load()}
+  else{$("msg").textContent="처리하지 못했어요. 새로고침 후 다시 해 주세요.";b.disabled=false}}
+ catch(_){$("msg").textContent="처리하지 못했어요. 인터넷 연결을 확인해 주세요.";b.disabled=false}
+});
+load();
+</script>
+</body>
+</html>

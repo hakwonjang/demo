@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="demo.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15233b">
+<title>상담 예약 확정 카드</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe6;font-family:'Noto Sans KR',sans-serif;color:#15233b}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:20px;margin:4px 0 12px}
+.f{background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(42,24,16,.06)}
+label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 5px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:11px;border-radius:10px;border:1.5px solid #e6d8c6;font-family:inherit;font-size:15px;background:#fffdf9}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:8px 12px;border-radius:18px;border:1.5px solid #e6d8c6;background:#fff;font-family:inherit;font-size:13.5px;color:#15233b}
+.chips button.on{background:#f9c53a;border-color:#f9c53a;font-weight:900}
+canvas{width:100%;height:auto;border-radius:14px;margin:14px 0;box-shadow:0 4px 16px rgba(42,24,16,.12);background:#fff}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:14px;border:0;font-family:inherit;font-weight:900;font-size:16px;background:#f9c53a;color:#15233b;text-decoration:none;cursor:pointer}
+.btn.g{background:#fff;border:1.5px solid #e6d8c6;margin-top:8px}
+.tq{margin:0 0 12px}.tq h2{font-size:15px;margin:0 0 8px}
+.tq .it{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:6px;border:1.5px solid #e6d8c6;cursor:pointer}
+.tq .it.on{border-color:#f9c53a;background:#fffbe9}.tq .it b{font-size:15px}.tq .it small{display:block;color:#7a6555;font-size:12px;margin-top:2px}
+.tq .it a{font-size:20px;text-decoration:none}.tq .em{font-size:13px;color:#7a6555;background:#fff;border-radius:12px;padding:12px;margin:0}
+#done{display:none;background:#15233b;color:#fff;border:0}
+.step{margin:18px 0 8px;font-weight:900;font-size:14px}
+textarea{width:100%;padding:11px;border-radius:12px;border:1.5px solid #e6d8c6;font-family:inherit;font-size:13.5px;line-height:1.55;background:#fff;margin-bottom:8px;resize:vertical}
+#msg{text-align:center;font-size:13px;color:#7a6555;margin:10px 0 0;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>상담 예약 확정 카드</h1>
+<div class="f">
+ <div class="two"><div><label for="n">이름</label><input id="n" placeholder="홍길동"></div><div><label for="p">연락처 (문자 보낼 때)</label><input id="p" inputmode="tel" placeholder="01012345678"></div></div>
+ <label>관심 분야</label><div class="chips" id="sub"><button data-v="카페창업">카페창업</button><button data-v="취업">취업</button><button data-v="입시">입시</button><button data-v="자격증">자격증</button><button data-v="취미">취미</button><button data-v="" class="on">미정</button></div>
+ <div class="two"><div><label for="d">날짜</label><input id="d" type="date"></div>
+ <div><label for="t">시간</label><input id="t" type="time" value="15:00" step="600"></div></div>
+</div>
+<canvas id="cv" width="1080" height="1250"></canvas>
+<p class="step">① 카드 이미지 보내기</p>
+<button class="btn" id="share">📤 카드 보내기 (카톡·문자)</button>
+<a class="btn g" id="save" download="상담예약확정카드.png">⬇️ 이미지 저장</a>
+<p class="step">② 상담 전 안내 페이지 보내기</p>
+<textarea id="sms" rows="11" readonly></textarea>
+<button class="btn" id="smsGo">💬 문자로 안내 보내기</button>
+<button class="btn g" id="copy">📋 안내 문구 복사 (카톡에 붙여넣기)</button>
+<a class="btn g" id="pv" target="_blank" rel="noopener">👀 안내 페이지 미리 보기</a>
+<p id="msg"></p>
+</div>
+<script>
+const IMG={icon:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFIklEQVR4Xu3dPYtcVRzH8TOrVhYGZCMGCyEKeQE2svZilRdgaSkSLNIJvoCtbMRGrIJVCivrQNKliKiFD5tgIEQSEEGFNRYrs2TDZjM7c8/cM0/39/lA2ITsPN35f+fcO7szMyprZvv8zsGaXSUaerh3Y9Tw7Hpb6ZUx7IytMoqlB2DomWbZMSwtAINPjWWFsPAADD59LDqEhQVg8GlpUSE0D8Dgs0itQ9hqeWUNP4vWesaarACtrxR00WI16L0CGH5WpcXs9QqgxRWAPvrO4NwB9L1gaKXPLM4VQJ8LhEWYdyarA5j3gmDR5pnNqgDmuQBYptoZ7RxA7RnDqtTMaqcAas4Q1kHXmZ0ZQNczgnXTZXZnBgBDNjWALgXBOps1w6cGMOuEsCmmzbJdIKJNDMCjP0Nz2kxbAYj2TAAe/RmqSbNtBSDaUwF49GfoTs64FYBoTwLw6E+K47NuBSCaAIh2GIDdH9IczbwVgGgCIJoAiCYAoo0cAJPMCkA0ARBNAEQTANEEQDQBEE0ARBMA0Z6PvvUDsP1SKRdeK2U0KoefeDjaevx1/O9RKVuPvx7+3+O/790v5ed7A7jxDQhgw719oZTPPzyouhWffVPK7tUmHxC68ewCEU0ARBMA0QRANAEQLeZZoDMvlnLu5br7+u6DUv7erzvNJG+eK+WFii29/6iU27/3v1xmq7hbNtt7b5Wy+0Hd04Xv747Kte/73+6vPj4or7/S/Xx+vFvKu594mnIZ7AIRTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEC3mXSHmceVy3btIsHmsAEQTANEEQDTHAIEuXSzl0sW645vLX47K19eGt7GsAEQTANEEQDQBEM1B8BR//FXKv//1n4+zZ0p5zkPNWhLAFB990ebzAa7v1n0+AMvjcYloAiCaAIjmGCDQrdul3Pyl7ob/dK/u+zeFAAKNP/hv96oP4RuzC0Q0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0vw06hTfHHT4rANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRYn4S/O3NUr67sxnvhbP/KHomlyomgD//KYd/4Di7QEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRAtJjXBA/VD7+V8umVuhf739ob6taoN9o+v3NQfzIYBrtARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARIv7degHv16/H32Pd3D2jXde7fBtgxC1Ahj+bpK2U0wASXdqCynbKyYAmEQARBMA0bYe7t2oe0X1hkp6ZqOFhO01nv2oFSDhTm0haTvF/Rwg6c5ltqgVAE4SANEOA0g5EIYjRzNvBSCaAIj2JAC7QaQ4PutWAKI9FYBVgKE7OeNWAKI9E4BVgKGaNNtWAKJNDMAqwNCcNtNWAKKdGoBVgKGYNstTVwARsOlmzbBdIKLNDGBWQbCuuszuzADGupwRrJOuM9spABGwSboO/1jnAETAJqgZ/uoARMA6qx3+uQIQAetonuGfOwARsE7mHf5eAYiAddBn+HsHIAJWqe/wjzV9X9Dt8zsHq9wgZGgx+EeqngadpeUVg0laz1jTFeA4qwEttR78IwsL4IgQ6GNRg7+0AITAPBY9+EsPQAh0sazBX1kAjhM4adlDf9zCjwFqOWYYtlUO+yT/A+WfJE4g7Zb6AAAAAElFTkSuQmCC",hb:(window.kimgGet&&kimgGet("mid"))||"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFIklEQVR4Xu3dPYtcVRzH8TOrVhYGZCMGCyEKeQE2svZilRdgaSkSLNIJvoCtbMRGrIJVCivrQNKliKiFD5tgIEQSEEGFNRYrs2TDZjM7c8/cM0/39/lA2ITsPN35f+fcO7szMyprZvv8zsGaXSUaerh3Y9Tw7Hpb6ZUx7IytMoqlB2DomWbZMSwtAINPjWWFsPAADD59LDqEhQVg8GlpUSE0D8Dgs0itQ9hqeWUNP4vWesaarACtrxR00WI16L0CGH5WpcXs9QqgxRWAPvrO4NwB9L1gaKXPLM4VQJ8LhEWYdyarA5j3gmDR5pnNqgDmuQBYptoZ7RxA7RnDqtTMaqcAas4Q1kHXmZ0ZQNczgnXTZXZnBgBDNjWALgXBOps1w6cGMOuEsCmmzbJdIKJNDMCjP0Nz2kxbAYj2TAAe/RmqSbNtBSDaUwF49GfoTs64FYBoTwLw6E+K47NuBSCaAIh2GIDdH9IczbwVgGgCIJoAiCYAoo0cAJPMCkA0ARBNAEQTANEEQDQBEE0ARBMA0Z6PvvUDsP1SKRdeK2U0KoefeDjaevx1/O9RKVuPvx7+3+O/790v5ed7A7jxDQhgw719oZTPPzyouhWffVPK7tUmHxC68ewCEU0ARBMA0QRANAEQLeZZoDMvlnLu5br7+u6DUv7erzvNJG+eK+WFii29/6iU27/3v1xmq7hbNtt7b5Wy+0Hd04Xv747Kte/73+6vPj4or7/S/Xx+vFvKu594mnIZ7AIRTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEC3mXSHmceVy3btIsHmsAEQTANEEQDTHAIEuXSzl0sW645vLX47K19eGt7GsAEQTANEEQDQBEM1B8BR//FXKv//1n4+zZ0p5zkPNWhLAFB990ebzAa7v1n0+AMvjcYloAiCaAIjmGCDQrdul3Pyl7ob/dK/u+zeFAAKNP/hv96oP4RuzC0Q0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0vw06hTfHHT4rANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRYn4S/O3NUr67sxnvhbP/KHomlyomgD//KYd/4Di7QEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRAtJjXBA/VD7+V8umVuhf739ob6taoN9o+v3NQfzIYBrtARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARIv7degHv16/H32Pd3D2jXde7fBtgxC1Ahj+bpK2U0wASXdqCynbKyYAmEQARBMA0bYe7t2oe0X1hkp6ZqOFhO01nv2oFSDhTm0haTvF/Rwg6c5ltqgVAE4SANEOA0g5EIYjRzNvBSCaAIj2JAC7QaQ4PutWAKI9FYBVgKE7OeNWAKI9E4BVgKGaNNtWAKJNDMAqwNCcNtNWAKKdGoBVgKGYNstTVwARsOlmzbBdIKLNDGBWQbCuuszuzADGupwRrJOuM9spABGwSboO/1jnAETAJqgZ/uoARMA6qx3+uQIQAetonuGfOwARsE7mHf5eAYiAddBn+HsHIAJWqe/wjzV9X9Dt8zsHq9wgZGgx+EeqngadpeUVg0laz1jTFeA4qwEttR78IwsL4IgQ6GNRg7+0AITAPBY9+EsPQAh0sazBX1kAjhM4adlDf9zCjwFqOWYYtlUO+yT/A+WfJE4g7Zb6AAAAAElFTkSuQmCC",hp:(window.kimgGet&&kimgGet("high"))||"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFIklEQVR4Xu3dPYtcVRzH8TOrVhYGZCMGCyEKeQE2svZilRdgaSkSLNIJvoCtbMRGrIJVCivrQNKliKiFD5tgIEQSEEGFNRYrs2TDZjM7c8/cM0/39/lA2ITsPN35f+fcO7szMyprZvv8zsGaXSUaerh3Y9Tw7Hpb6ZUx7IytMoqlB2DomWbZMSwtAINPjWWFsPAADD59LDqEhQVg8GlpUSE0D8Dgs0itQ9hqeWUNP4vWesaarACtrxR00WI16L0CGH5WpcXs9QqgxRWAPvrO4NwB9L1gaKXPLM4VQJ8LhEWYdyarA5j3gmDR5pnNqgDmuQBYptoZ7RxA7RnDqtTMaqcAas4Q1kHXmZ0ZQNczgnXTZXZnBgBDNjWALgXBOps1w6cGMOuEsCmmzbJdIKJNDMCjP0Nz2kxbAYj2TAAe/RmqSbNtBSDaUwF49GfoTs64FYBoTwLw6E+K47NuBSCaAIh2GIDdH9IczbwVgGgCIJoAiCYAoo0cAJPMCkA0ARBNAEQTANEEQDQBEE0ARBMA0Z6PvvUDsP1SKRdeK2U0KoefeDjaevx1/O9RKVuPvx7+3+O/790v5ed7A7jxDQhgw719oZTPPzyouhWffVPK7tUmHxC68ewCEU0ARBMA0QRANAEQLeZZoDMvlnLu5br7+u6DUv7erzvNJG+eK+WFii29/6iU27/3v1xmq7hbNtt7b5Wy+0Hd04Xv747Kte/73+6vPj4or7/S/Xx+vFvKu594mnIZ7AIRTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEC3mXSHmceVy3btIsHmsAEQTANEEQDTHAIEuXSzl0sW645vLX47K19eGt7GsAEQTANEEQDQBEM1B8BR//FXKv//1n4+zZ0p5zkPNWhLAFB990ebzAa7v1n0+AMvjcYloAiCaAIjmGCDQrdul3Pyl7ob/dK/u+zeFAAKNP/hv96oP4RuzC0Q0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0vw06hTfHHT4rANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRYn4S/O3NUr67sxnvhbP/KHomlyomgD//KYd/4Di7QEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRAtJjXBA/VD7+V8umVuhf739ob6taoN9o+v3NQfzIYBrtARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARIv7degHv16/H32Pd3D2jXde7fBtgxC1Ahj+bpK2U0wASXdqCynbKyYAmEQARBMA0bYe7t2oe0X1hkp6ZqOFhO01nv2oFSDhTm0haTvF/Rwg6c5ltqgVAE4SANEOA0g5EIYjRzNvBSCaAIj2JAC7QaQ4PutWAKI9FYBVgKE7OeNWAKI9E4BVgKGaNNtWAKJNDMAqwNCcNtNWAKKdGoBVgKGYNstTVwARsOlmzbBdIKLNDGBWQbCuuszuzADGupwRrJOuM9spABGwSboO/1jnAETAJqgZ/uoARMA6qx3+uQIQAetonuGfOwARsE7mHf5eAYiAddBn+HsHIAJWqe/wjzV9X9Dt8zsHq9wgZGgx+EeqngadpeUVg0laz1jTFeA4qwEttR78IwsL4IgQ6GNRg7+0AITAPBY9+EsPQAh0sazBX1kAjhM4adlDf9zCjwFqOWYYtlUO+yT/A+WfJE4g7Zb6AAAAAElFTkSuQmCC"};
+const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s});
+let P={};
+const q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+function md2iso(v){if(!v)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const m=v.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return'';const t=new Date(),y=t.getFullYear(),mo=+m[1];const yy=mo<t.getMonth()+1-6?y+1:y;return yy+'-'+String(mo).padStart(2,'0')+'-'+String(m[2]).padStart(2,'0')}
+function tmap(v){v=String(v||'').trim();const m=v.match(/(\d{1,2})[:시]\s*(\d{2})?/);if(!m)return'';let h=+m[1];if(/오후|저녁/.test(v)&&h<12)h+=12;return String(h).padStart(2,'0')+':'+(m[2]||'00')}
+$('n').value=q.get('n')||'';
+$('d').value=md2iso(q.get('d')||'');
+const tv=tmap(q.get('t'));if(tv)$('t').value=tv;
+const sv=q.get('s');if(sv)document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',!!b.dataset.v&&sv.indexOf(b.dataset.v)>=0));if(!document.querySelector('#sub .on'))document.querySelector('#sub button[data-v=""]').classList.add('on');
+document.getElementById('sub').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b===e.target));draw()});
+['n','d','t'].forEach(id=>$(id).addEventListener('input',draw));
+['n','d','t','p'].forEach(id=>$(id).addEventListener('input',mkSms));$('sub').addEventListener('click',()=>setTimeout(mkSms,0));
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const F=(w,s)=>w+' '+s+'px "Noto Sans KR", sans-serif';
+function draw(){const c=$('cv').getContext('2d');if(!P.icon)return;
+ const name=$('n').value.trim()||'고객',sub=document.querySelector('#sub .on').dataset.v,iso=$('d').value,tv=$('t').value;let time='시간 미정';if(tv){const [hh,mm]=tv.split(':').map(Number);time=(hh<12?'오전 ':'오후 ')+((hh%12)||12)+'시'+(mm?' '+mm+'분':'')}
+ let date='날짜 미정';if(iso){const d=new Date(iso+'T00:00:00');date=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'}
+ c.fillStyle='#f6efe6';c.fillRect(0,0,1080,1250);
+ // 상단 사진
+ c.save();c.beginPath();c.rect(0,0,1080,430);c.clip();const hero=sub==='영어'?P.hp:P.hb;c.drawImage(hero,0,(430-806)/2+60,1080,806);
+ const g=c.createLinearGradient(0,0,0,430);g.addColorStop(0,'rgba(42,24,16,.25)');g.addColorStop(1,'rgba(42,24,16,.9)');c.fillStyle=g;c.fillRect(0,0,1080,430);c.restore();
+ c.save();rr(c,60,50,76,76,18);c.clip();c.drawImage(P.icon,60,50,76,76);c.restore();
+ c.fillStyle='#fff';c.font=F(700,32);c.textBaseline='alphabetic';c.fillText('바른 국영수학원',154,84);
+ c.fillStyle='#f3d39a';c.font=F(500,24);c.fillText('국어 · 영어 · 수학',154,120);
+ c.font=F(900,28);const tag='상담 예약 확정',tw=c.measureText(tag).width+44;c.fillStyle='#f9c53a';rr(c,60,196,tw,54,27);c.fill();c.fillStyle='#15233b';c.fillText(tag,82,233);
+ c.fillStyle='#fff';c.font=F(900,76);c.fillText('방문 상담',60,355);if(sub){const w=c.measureText('방문 상담').width;c.font=F(700,34);c.fillStyle='#f3d39a';c.fillText('· '+sub,60+w+22,352)}
+ // 카드
+ c.save();c.shadowColor='rgba(42,24,16,.12)';c.shadowBlur=30;c.shadowOffsetY=8;c.fillStyle='#fff';rr(c,50,400,980,524,36);c.fill();c.restore();
+ c.font=F(700,40);c.fillStyle='#c45a2a';c.fillText(name,106,495);const nw=c.measureText(name).width;c.fillStyle='#15233b';c.fillText('님, 예약이 확정됐어요',106+nw,495);
+ const rows=[['날짜',date],['시간',time],['장소','○○시 ○○구 ○○로 123','4층']];let y=538;
+ rows.forEach((r,i)=>{c.fillStyle='#f0e6da';c.fillRect(106,y,868,2);c.fillStyle='#9a8574';c.font=F(500,30);c.fillText(r[0],106,y+62);c.fillStyle='#15233b';c.font=F(900,36);c.fillText(r[1],286,y+70);if(r[2])c.fillText(r[2],286,y+124);y+=i<2?104:0});
+ // 안내
+ c.fillStyle='#6e5a4b';c.font=F(400,27);['· 관심 분야와 가능한 요일을 생각해 오시면 더 정확히 안내해 드려요.','· 시간이 안 맞으면 취소 대신 연락 주세요. 편한 시간으로 바꿔 드려요.','· 상담 전에 보시면 좋은 안내 페이지를 함께 보내 드렸어요.'].forEach((s,i)=>c.fillText(s,50,986+i*43));
+ // 하단
+ c.fillStyle='#15233b';c.fillRect(0,1130,1080,120);c.fillStyle='#fff';c.font=F(400,28);c.fillText('바른 국영수학원',60,1200);
+ c.font=F(700,30);c.fillStyle='#f9c53a';const ph='02-000-0000',pw=c.measureText(ph).width;c.fillText(ph,1020-pw,1200);c.font=F(400,28);c.fillText('📞',1020-pw-44,1200);
+ $('save').href=$('cv').toDataURL('image/png');mkSms();
+}
+$('share').onclick=()=>{const m=$('msg');$('cv').toBlob(async b=>{const f=new File([b],'상담예약확정카드.png',{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});m.textContent=CUR?'보냈으면 아래 "발송 완료로 표시"를 눌러 주세요.':'보냈어요.'}catch(_){m.textContent=''}}
+ else{m.textContent='이 폰에서는 바로 보내기가 안 돼요. "이미지 저장" 후 카톡·문자에서 사진으로 보내 주세요.'}},'image/png')};
+const API='https://script.google.com/macros/s/AKfycbyrBA9Xri4Y8Pq6DbDbLxwt8Rs8w3vf2Sr0VZ21zIxoqg5754JKasoVl4ZiAynYQRlagA/exec';
+let TK='';try{TK=localStorage.getItem('gjat')||''}catch(_){}
+let CUR=+(q.get('r')||0),TQ=[];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const post=o=>fetch(API,{method:'POST',body:JSON.stringify(o)}).then(r=>r.json());
+function pick(it,scroll){CUR=it.r;$('n').value=it.n;$('d').value=md2iso(it.d);const t=tmap(it.t);if(t)$('t').value=t;
+ const bs=[...document.querySelectorAll('#sub button')];bs.forEach(b=>b.classList.toggle('on',(it.s||'').indexOf(b.dataset.v)>=0));if(!bs.some(b=>b.classList.contains('on')))bs[0].classList.add('on');
+ draw();drawTQ();$('done').style.display='block';$('msg').textContent='';if(scroll)$('cv').scrollIntoView({behavior:'smooth'})}
+function drawTQ(){const b=$('tq');
+ if(!TK){b.innerHTML='<p class="em">학원 앱 관리자 모드로 한 번 들어가면 여기에 확정 대기 목록이 보여요.</p>';return}
+ b.innerHTML='<h2>확정 대기 '+TQ.length+'명</h2>'+(TQ.length?TQ.map((it,i)=>`<div class="it${it.r===CUR?' on':''}" data-i="${i}"><div style="flex:1;min-width:0"><b>${esc(it.n)}</b><small>${esc([it.s,it.t,it.d].filter(Boolean).join(' · '))} · ${esc(it.tel)}</small><small>신청 ${esc(String(it.at).slice(5))}${it.f?' · '+esc(it.f):''}</small></div><a href="tel:${esc(it.tel)}" aria-label="전화">📞</a><a href="sms:${esc(it.tel)}" aria-label="문자">💬</a></div>`).join(''):'<p class="em">보낼 카드가 없어요. 모두 처리했어요.</p>');
+ b.querySelectorAll('.it').forEach(el=>el.onclick=e=>{if(e.target.closest('a'))return;pick(TQ[+el.dataset.i],true)})}
+async function loadTQ(){if(!TK){drawTQ();return}
+ try{const j=await post({a:'tq',k:TK});if(j.auth===false){TK='';try{localStorage.removeItem('gjat')}catch(_){}}else TQ=j.list||[]}catch(_){}
+ const hit=TQ.find(x=>x.r===CUR);if(CUR&&!hit)CUR=0;
+ if(hit)pick(hit,false);else if(!q.get('n')&&TQ.length)pick(TQ[0],false);else drawTQ()}
+const _done=async()=>{const m=$('msg'),it=TQ.find(x=>x.r===CUR);if(!it||!TK)return;m.textContent='처리 중이에요...';
+ try{const j=await post({a:'td',k:TK,r:it.r,n:it.n});if(j.ok){TQ=TQ.filter(x=>x!==it);CUR=0;$('done').style.display='none';drawTQ();m.textContent='발송 완료로 표시했어요.';if(TQ.length)setTimeout(()=>{pick(TQ[0],false);$('tq').scrollIntoView({behavior:'smooth'})},700)}
+ else m.textContent='처리하지 못했어요. 목록을 새로 열어 다시 해 주세요.'}catch(_){m.textContent='인터넷 연결을 확인해 주세요.'}};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent);
+function linkUrl(){const iso=$('d').value,tv=$('t').value;let q=[];if(iso){const d=new Date(iso+'T00:00:00');q.push('d='+(d.getMonth()+1)+'/'+d.getDate())}if(tv)q.push('t='+tv);return '(안내 주소)'}
+function mkSms(){const name=$('n').value.trim()||'고객',iso=$('d').value,tv=$('t').value;let date='',time='';
+ if(iso){const d=new Date(iso+'T00:00:00');date=(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')'}
+ if(tv){const [hh,mm]=tv.split(':').map(Number);time=(hh<12?'오전 ':'오후 ')+((hh%12)||12)+'시'+(mm?' '+mm+'분':'')}
+ $('sms').value='[바른 국영수학원]\n\n'+name+'님, 방문 상담 예약이 확정됐어요.\n\n📅 '+(date||'날짜 확인 중')+' '+time+'\n📍 ○○시 ○○구 ○○로 123, 4층\n\n상담 전에 3분만 봐 주세요.\n상담 때 받아 가실 것들을 먼저 보여 드려요.\n👉 '+linkUrl()+'\n\n시간이 안 맞으면 취소 대신 연락 주세요.\n편한 시간으로 바꿔 드려요.\n\n☎ 02-000-0000\n(학원 앱 주소)';
+ $('pv').href=linkUrl()}
+$('smsGo').onclick=()=>{const tel=$('p').value.replace(/\D/g,'');location.href='sms:'+tel+(isIOS?'&':'?')+'body='+encodeURIComponent($('sms').value)};
+$('copy').onclick=async()=>{const m=$('msg');try{await navigator.clipboard.writeText($('sms').value);m.textContent='안내 문구를 복사했어요. 카톡 대화창에 붙여넣어 주세요.'}catch(_){$('sms').select();document.execCommand('copy');m.textContent='안내 문구를 복사했어요.'}};
+mkSms();
+const pp=new URLSearchParams(location.search).get('p');if(pp)$('p').value=pp.replace(/\D/g,'');
+(async()=>{try{await Promise.all([document.fonts.load(F(900,40)),document.fonts.load(F(700,40)),document.fonts.load(F(500,30)),document.fonts.load(F(400,27))])}catch(_){}
+ const [icon,hb,hp]=await Promise.all([L(IMG.icon),L(IMG.hb),L(IMG.hp)]);P={icon,hb,hp};draw()})();
+</script>
+</body>
+</html>
