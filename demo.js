@@ -14,7 +14,11 @@
   if (tok) {
     tok = String(tok).replace(/[^0-9a-f]/g, '').slice(0, 40);
     var used = []; try { used = JSON.parse(rd('gjdmx') || '[]'); } catch (e) {}
-    if (!st || st.t !== tok) st = { t: tok, dv: (st && st.dv) || rd('gjdmdv') || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)), role: 'visit', used: used.indexOf(tok) > -1 };
+    /* 화면을 바꿀 때 주소에 기기 번호(v)와 화면(r)을 함께 넘겨요. 카톡 등 일부 앱 안 브라우저에서 저장값이 사라져도 체험이 이어져요. (2026-12-09) */
+    var uv = '', ur = ''; try { var sp = new URLSearchParams(location.search); uv = String(sp.get('v') || '').replace(/[^0-9a-z]/g, '').slice(0, 40); ur = sp.get('r') || ''; } catch (e) {}
+    if (!st || st.t !== tok) st = { t: tok, dv: (st && st.dv) || uv || rd('gjdmdv') || (Date.now().toString(36) + Math.random().toString(36).slice(2, 12)), role: 'visit', used: used.indexOf(tok) > -1 };
+    if (uv) { st.dv = uv; st.used = false; }
+    if (/^(visit|stu|adm)$/.test(ur)) { st.role = ur; window.__gjdmR = ur; }
     wr('gjdmdv', st.dv);
     wr('gjdm', JSON.stringify(st));
     try { sessionStorage.setItem('gjdms', tok); } catch (e) {}
@@ -139,15 +143,18 @@
     if (document.body) draw(); else document.addEventListener('DOMContentLoaded', draw);
   }
   function left() { return st.end ? Math.max(0, st.end - Date.now()) : 0; }
-  function setRole(r) {
+  function roleKeys(r) {
     ['gjs', 'gjp', 'gjat', 'gjatT', 'gjadm', 'gjcert', 'gjex', 'gjsp', 'gjpv', 'gjstaff', 'gjstaffnm'].forEach(function (k) { rm('dm_' + k); });
     if (r === 'stu') { put('gjp', '01012345678'); put('gjs', '1'); }
     if (r === 'adm') { put('gjat', FAKE_TOKEN); put('gjatT', String(Date.now())); put('gjadm', '1'); put('gjcert', '1'); }
+  }
+  if (window.__gjdmR) { roleKeys(window.__gjdmR); save(); }
+  function setRole(r) {
+    roleKeys(r);
     st.role = r; save();
     try { sessionStorage.removeItem('gjexv'); sessionStorage.removeItem('gjexc'); } catch (e) {}
     var base = /\/(card|card_visit|hk)\.html$/.test(location.pathname) ? location.pathname.replace(/[^/]+$/, '') : location.pathname;
-    location.href = base + (r === 'visit' ? '#home' : '#student');
-    setTimeout(function () { location.reload(); }, 50);
+    location.href = base + '?d=' + st.t + '&v=' + st.dv + '&r=' + r + (r === 'visit' ? '#home' : '#student');
   }
   function bar() {
     if (ended || document.getElementById('gjdmBar')) return;
