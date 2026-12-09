@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="demo.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15233b">
+<title>매출 분석</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;font-family:'Noto Sans KR',sans-serif;color:#15233b}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 70px}h1{font-size:21px;margin:4px 0}
+.sub{font-size:13px;color:#5f6b80;margin:0 0 12px;line-height:1.6}.back{display:inline-block;margin-bottom:10px;color:#5f6b80;text-decoration:none;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.top select{font:inherit;font-weight:900;font-size:16px;border:1.5px solid #dde3ee;border-radius:12px;padding:8px 12px;background:#fff;color:#15233b}
+.rf{border:1.5px solid #dde3ee;background:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;color:#5f6b80;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.k{background:#fff;border:1.5px solid #dde3ee;border-radius:16px;padding:12px}.k small{display:block;font-size:12.5px;color:#5f6b80}.k b{display:block;font-size:22px;font-weight:900;margin:2px 0}.k i{font-style:normal;font-size:12.5px;color:#5f6b80}
+.k.net{grid-column:1/-1;cursor:pointer}.k.net b{font-size:28px}.up{color:#1d7a3e!important}.dn{color:#b3361b!important}
+.gr{background:#f3f6fb;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;color:#5f6b80}.k .gr b{display:inline;font-size:13.5px;font-weight:700;color:#15233b;margin:0}
+.k.net .arw{float:right;font-size:13px;color:#5f6b80}
+.bd{display:none;border-top:1.5px dashed #dde3ee;margin-top:10px;padding-top:8px;font-size:14px}.bd.on{display:block}
+.bd .r{display:flex;justify-content:space-between;padding:4px 0}.bd .s{color:#5f6b80;padding-left:12px;font-size:13px}.bd .m{color:#b3361b}
+.bd .t{border-top:1.5px solid #dde3ee;margin-top:6px;padding-top:6px;font-weight:900}
+.rfl{background:#fff1ec;color:#9a3a10;border-radius:10px;padding:7px 10px;font-size:12.5px;margin:3px 0 3px 12px;line-height:1.5}
+.it{background:#fff;border-radius:18px;padding:15px;margin-bottom:12px;border:1.5px solid #dde3ee}.it h2{font-size:15px;margin:0 0 10px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:130px}.bars div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer}
+.bars span{display:block;width:100%;background:#dde3ee;border-radius:5px 5px 0 0;min-height:2px}.bars .on span{background:#f3b43c}
+.bars em{font-style:normal;font-size:10px;letter-spacing:-.3px;color:#5f6b80;margin-top:4px;white-space:nowrap}.bars b{font-size:9px;letter-spacing:-.4px;font-weight:700;color:#5f6b80;margin-bottom:2px;white-space:nowrap}
+.hb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13.5px}.hb>span{width:66px;flex:none}.hb .tr{flex:1;background:#f4f6fa;border-radius:6px;height:12px}.hb .tr i{display:block;height:12px;border-radius:6px;background:#f3b43c}.hb b{width:62px;text-align:right;font-weight:700;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:#e8eef8;color:#26406a;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two div{background:#f3f6fb;border-radius:12px;padding:10px;font-size:13px}.two b{display:block;font-size:17px;font-weight:900;margin-top:2px}
+.msg{text-align:center;color:#5f6b80;padding:30px 0}@keyframes sp{to{transform:rotate(360deg)}}.spin{width:12px;height:12px;border:2px solid #b9c6dc;border-top-color:#26406a;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:-1px;animation:sp .8s linear infinite}.stb{align-items:center;background:#fff4dc;color:#26406a;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:700;margin:-4px 0 10px}.note{font-size:12px;color:#8a94a6;margin-top:6px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./#student">‹ 관리자 화면</a>
+<h1>📈 매출 분석</h1>
+<p class="sub">매출현황 탭을 그대로 계산해요. 환불은 환불한 달에서 빼요.</p>
+<div id="box"><p class="msg">불러오는 중…</p></div>
+</div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbyrBA9Xri4Y8Pq6DbDbLxwt8Rs8w3vf2Sr0VZ21zIxoqg5754JKasoVl4ZiAynYQRlagA/exec";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TK="";try{TK=localStorage.getItem("gjat")||""}catch(_){}
+const post=o=>fetch(API,{method:"POST",body:JSON.stringify(Object.assign({k:TK},o))}).then(r=>r.json());
+const man=n=>{n=Math.round(n||0);const neg=n<0;n=Math.abs(n);let s;if(n>=1e8){const e=Math.floor(n/1e8),m=Math.round(n%1e8/1e4);s=e+"억"+(m?" "+m.toLocaleString()+"만":"")}else if(n>=1e4)s=Math.round(n/1e4).toLocaleString()+"만";else s=n.toLocaleString()+"원";return(neg?"−":"")+s};
+const nowYM=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,7);
+const prevYM=m=>{let[y,mo]=m.split("-").map(Number);mo--;if(!mo){mo=12;y--}return y+"-"+String(mo).padStart(2,"0")};
+const lab=m=>(+m.slice(5))+"월";
+let D=null,SEL=nowYM(),OPEN=false;
+const E={sale:0,card:0,cash:0,n:0,nw:0,refund:0,rn:0,net:0,cats:{},ch:{},inq:0};
+const mo=m=>Object.assign({},E,(D&&D.months[m])||{});
+
+function fakeData(){const M={},c=nowYM();let m=c;const R=[];for(let i=0;i<12;i++){const s=(1800+Math.round(Math.sin(i*1.7)*500+i*37%300))*1e4,rf=i%3?0:280000;M[m]={sale:s,card:Math.round(s*.7),cash:Math.round(s*.3),n:9+i%4,nw:8+i%3,refund:rf,rn:rf?1:0,net:s-rf,cats:{"고등":s*.4,"중등":s*.3,"초등":s*.2,"내신·수능 특강":s*.1},ch:{"온라인":4,"전화":3,"SNS":2},inq:20+i%5};if(rf)R.push({m,name:"김가상",course:"중등 수학",reg:prevYM(m)+"-20",date:m+"-05",amt:rf});m=prevYM(m)}return{ok:true,months:M,refunds:R,at:"체험용 가상 숫자"}}
+
+function draw(){
+ const ms=Object.keys(D.months).sort();if(!ms.length){$("box").innerHTML="<p class='msg'>매출현황에 계산할 내용이 없어요.</p>";return}
+ if(!D.months[SEL])SEL=ms[ms.length-1];
+ const o=mo(SEL),p=mo(prevYM(SEL)),y=SEL.slice(0,4);
+ const diff=p.net?Math.round((o.net-p.net)/Math.abs(p.net)*100):null;
+ const gdiff=p.sale?Math.round((o.sale-p.sale)/p.sale*100):null;
+ const rfs=D.refunds.filter(r=>r.m===SEL);
+ const conv=o.inq?Math.round(o.nw/o.inq*100):null;
+ const opts=ms.slice().reverse().map(m=>`<option value="${m}"${m===SEL?" selected":""}>${m.slice(0,4)}년 ${lab(m)}</option>`).join("");
+ let ytd=0,ytdS=0,ytdR=0;ms.forEach(m=>{if(m.slice(0,4)===y&&m<=SEL){ytd+=mo(m).net;ytdS+=mo(m).sale;ytdR+=mo(m).refund}});
+ const last=[];let m=SEL;for(let i=0;i<12;i++){last.unshift(m);m=prevYM(m)}
+ const mx=Math.max(1,...last.map(x=>Math.max(0,mo(x).net)));
+ const cats=Object.entries(o.cats||{}).sort((a,b)=>b[1]-a[1]),cmx=Math.max(1,...cats.map(c=>c[1]));
+ const chs=Object.entries(o.ch||{}).sort((a,b)=>b[1]-a[1]);
+ const pay=o.card+o.cash,cp=pay?Math.round(o.card/pay*100):0;
+ $("box").innerHTML=`
+ <div class="top"><select id="sel">${opts}</select><button class="rf" id="rl">새로고침</button></div>
+ <div class="stb" id="stl" style="display:${STALE?"inline-flex":"none"}"><span class="spin"></span>최신 숫자 확인 중 · ${esc(String(D.at||"").slice(5))} 기준</div><p class="note" id="stn" style="margin:-4px 0 8px"></p>
+ <div class="grid">
+  <div class="k net" id="net"><span class="arw">${OPEN?"접기 ▲":"자세히 ▼"}</span><small>${lab(SEL)} 순매출</small><b>${man(o.net)}</b><i class="${diff==null?"":diff>=0?"up":"dn"}">${diff==null?"지난달 자료 없음":"순매출 · 지난달("+man(p.net)+")보다 "+(diff>=0?"▲":"▼")+Math.abs(diff)+"%"}</i>
+   <div class="gr"><span>환불 전 월매출 <b>${man(o.sale)}</b></span><span class="${gdiff==null?"":gdiff>=0?"up":"dn"}">${gdiff==null?"지난달 자료 없음":"지난달("+man(p.sale)+")보다 "+(gdiff>=0?"▲":"▼")+Math.abs(gdiff)+"%"}</span></div>
+   <div class="bd${OPEN?" on":""}">
+    <div class="r"><span>월매출 (등록 ${o.n}건)</span><span>${man(o.sale)}</span></div>
+    <div class="r s"><span>카드</span><span>${man(o.card)}</span></div>
+    <div class="r s"><span>이체·현금</span><span>${man(o.cash)}</span></div>
+    <div class="r m"><span>환불 (${o.rn}건)</span><span>${o.refund?"− "+man(o.refund):"없음"}</span></div>
+    ${rfs.map(r=>`<div class="rfl">${esc(r.name)} · ${esc(r.course)} · ${esc(String(r.reg).slice(5))} 등록 → ${esc(String(r.date).slice(5))} 환불 · ${man(r.amt)}</div>`).join("")}
+    <div class="r t"><span>순매출</span><span>${man(o.net)}</span></div>
+   </div></div>
+  <div class="k"><small>등록 인원</small><b>${o.n}명</b><i>1인 평균 ${o.n?man(o.sale/o.n):"-"}</i></div>
+  <div class="k"><small>문의 → 신규 등록</small><b>${conv==null?"-":conv+"%"}</b><i>문의 ${o.inq}명 중 ${o.nw}명</i></div>
+  <div class="k"><small>환불</small><b class="${o.rn?"dn":""}">${o.rn}건</b><i>${o.refund?"− "+man(o.refund):"없음"}</i></div>
+  <div class="k"><small>${y}년 누적 순매출</small><b>${man(ytd)}</b><i>매출 ${man(ytdS)} · 환불 ${man(ytdR)}</i></div>
+ </div>
+ <div class="it"><h2>월별 순매출 (최근 12개월)</h2><div class="bars">${last.map(x=>{const v=Math.max(0,mo(x).net);return`<div data-m="${x}" class="${x===SEL?"on":""}"><b>${D.months[x]?Math.round(mo(x).net/1e4).toLocaleString():""}</b><span style="height:${Math.round(v/mx*100)}%"></span><em>${lab(x)}</em></div>`}).join("")}</div><p class="note">막대 위 숫자는 만 원 단위예요. 막대를 누르면 그 달로 바뀌어요.</p></div>
+ <div class="it"><h2>과정별 매출 (${lab(SEL)})</h2>${cats.length?cats.map(c=>`<div class="hb"><span>${esc(c[0])}</span><div class="tr"><i style="width:${Math.round(c[1]/cmx*100)}%"></i></div><b>${man(c[1])}</b></div>`).join(""):"<p class='note'>이 달 등록 매출이 없어요.</p>"}</div>
+ <div class="it"><h2>어디서 와서 등록했나 (신규 ${o.nw}명)</h2>${chs.length?`<div class="chips">${chs.map(c=>`<span>${esc(c[0])} ${c[1]}명</span>`).join("")}</div>`:"<p class='note'>이 달 신규 등록이 없어요.</p>"}<p class="note">채널이 '추가·기존·차액'인 건은 재등록이라 빼고 셌어요.</p></div>
+ <div class="it"><h2>결제 방법 (${lab(SEL)})</h2><div class="two"><div>카드<b>${pay?cp+"%":"-"}</b>${man(o.card)}</div><div>이체·현금<b>${pay?100-cp+"%":"-"}</b>${man(o.cash)}</div></div></div>
+ <p class="note">계산 시각 ${esc(D.at||"")}</p>`;
+ $("sel").onchange=e=>{SEL=e.target.value;draw()};
+ $("net").onclick=()=>{OPEN=!OPEN;draw()};
+ $("rl").onclick=()=>{STALE=true;badge();load()};
+ document.querySelectorAll(".bars [data-m]").forEach(b=>b.onclick=()=>{if(D.months[b.dataset.m]){SEL=b.dataset.m;draw()}});
+}
+/* 지난번 숫자를 먼저 보여 주고 최신 숫자로 바꿔요 (2026-12-09) — 저장값은 관리자 기기에만, 관리자 나가기 하면 지워져요 */
+let STALE=false;
+function badge(){const b=$("stl");if(b)b.style.display=STALE?"inline-flex":"none"}
+async function load(){
+ if(window.GJDEMO){D=fakeData();draw();return}
+ if(!TK){$("box").innerHTML="<p class='msg'>관리자 화면에서 관리자 번호를 먼저 넣어 주세요.</p>";return}
+ let c=null;try{c=JSON.parse(localStorage.getItem("gjsal")||"null")}catch(_){}
+ if(c&&c.months){D=c;STALE=true;draw()}else $("box").innerHTML="<p class='msg'><span class='spin'></span>매출을 계산하고 있어요. 3~5초 걸려요.</p>";
+ try{const j=await post({a:"sal"});
+  if(!j.ok){if(j.auth===false){try{localStorage.removeItem("gjsal")}catch(_){}}STALE=false;$("box").innerHTML=`<p class='msg'>${j.auth===false?"관리자 확인이 풀렸어요. 관리자 화면에서 번호를 다시 넣어 주세요.":"불러오지 못했어요."}</p>`;return}
+  try{localStorage.setItem("gjsal",JSON.stringify(j))}catch(_){}
+  STALE=false;D=j;draw()}
+ catch(_){if(D){STALE=false;badge();const n=$("stn");if(n)n.textContent="인터넷 연결이 없어 지난번 숫자를 보여 드려요."}else $("box").innerHTML="<p class='msg'>인터넷 연결을 확인해 주세요.</p>"}
+}
+load();
+</script>
+</body>
+</html>
