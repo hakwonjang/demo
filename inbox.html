@@ -21,7 +21,11 @@
 .nt{background:#f3f6fb;border-radius:10px;padding:7px 10px;font-size:12.5px;color:#5f6b80;margin-top:8px;line-height:1.55}
 .bt{display:flex;gap:8px;margin-top:10px}.bt a,.bt button{flex:1;text-align:center;border:1.5px solid #dde3ee;background:#fff;border-radius:12px;padding:10px;font:inherit;font-size:14px;font-weight:700;color:#15233b;text-decoration:none;cursor:pointer}
 .bt .y{background:#f3b43c;border-color:#f3b43c}.bt .g{color:#5f6b80;font-weight:500}
+.bt{gap:6px}.bt a,.bt button{white-space:nowrap;padding:10px 4px;font-size:13.5px;min-width:0}.bt button.g{font-size:13.5px}.bt button.x{flex:0 0 52px}
 .msg{text-align:center;color:#5f6b80;padding:30px 0}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15233b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9;max-width:90%}
+.bt .x{flex:0 0 74px;color:#b3361b;border-color:#f2cdbf;background:#fff8f5}.tg.cx{background:#f1ece6;color:#5f6b80}.it.cxd{opacity:.8}
+.sh{position:fixed;inset:0;background:rgba(21,35,59,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}.sh>div{background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 26px;width:100%;max-width:560px}.sh h3{margin:0 0 6px;font-size:19px}.sh p{margin:0 0 10px;font-size:14px;color:#5f6b80;line-height:1.6}.sh ul{margin:0 0 14px;padding-left:18px;font-size:14px;line-height:1.75}.sh .bt button{padding:13px}.sh .r{background:#b3361b;border-color:#b3361b;color:#fff}
+.tg.stf{background:#fff4dc;color:#7a5200;border:1px solid #e7c46a;font-size:11.5px;padding:1px 7px;border-radius:8px;margin-left:4px}.stp{display:flex;gap:6px;margin:0 0 10px}.stp button{flex:1;border:1.5px solid #e6dccf;background:#fff;border-radius:20px;padding:8px;font:inherit;font-size:14px;color:#15233b}.stp .on{background:#15233b;color:#fff;border-color:#15233b}.stm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.stm div{background:#fff;border-radius:14px;padding:12px;text-align:center}.stm b{display:block;font-size:22px;margin:2px 0}.stm small{color:#8a7768;font-size:12.5px}.stt{width:100%;border-collapse:collapse;font-size:13.5px}.stt th,.stt td{padding:7px 4px;text-align:right;border-bottom:1px solid #f0e8de}.stt th{color:#8a7768;font-weight:500;font-size:12.5px}.stt th:first-child,.stt td:first-child{text-align:left}.str{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #eee3d6;font-size:13.5px}.str em{font-style:normal;font-weight:700;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -43,37 +47,66 @@ const won=x=>{const n=Number(String(x||"").replace(/[^\d.-]/g,""));return n?n.to
 const toast=m=>{const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display="none",2600)};
 const md=s=>{s=String(s||"");const m=s.match(/\d{4}-(\d{2})-(\d{2})(?:\s+(\d{1,2}:\d{2}))?/);return m?(+m[1])+"/"+(+m[2])+(m[3]?" "+m[3]:""):s};
 let L=[],W=[],TAB="todo";
-try{if(location.hash==="#done")TAB="done";else if(location.hash==="#wait")TAB="wait"}catch(_){}
+try{if(location.hash==="#st")TAB="st";else if(location.hash==="#done")TAB="done";else if(location.hash==="#wait")TAB="wait";else if(location.hash==="#cx")TAB="cx"}catch(_){}
 
-function badge(p){if(p.done)return`<span class="tg ok">결제 확인 완료</span>`;
+function badge(p){if(p.cx)return`<span class="tg cx">원서 취소</span>`;if(p.done)return`<span class="tg ok">결제 확인 완료</span>`;
  if(p.pay==="카드")return p.cardIn?`<span class="tg ok">카드 정보 입력됨</span>`:`<span class="tg c">카드 유선결제 필요</span>`;
  return`<span class="tg b">입금 확인 필요</span>`}
 function card(p,i){
  const tel=String(p.tel||"").replace(/\D/g,"");
- const disc=[p.today?"당일 "+p.today:"",p.extra?"추가 "+String(p.extra).replace(/^(\d+)원$/,(m,n)=>(+n).toLocaleString()+"원"):""].filter(Boolean).join(" · ");
+ const disc=[p.today?(/강사/.test(p.today)?p.today:"당일 "+p.today):"",p.extra?"추가 "+String(p.extra).replace(/^(\d+)원$/,(m,n)=>(+n).toLocaleString()+"원"):""].filter(Boolean).join(" · ");
  const wish=[p.days,p.times].filter(Boolean).join(" / ");
- return`<div class="it"><div class="hd"><b>${esc(p.name)}</b>${badge(p)}</div>
- <div class="ln">${esc(p.course)} · ${esc(md(p.at))} 제출</div>
+ return`<div class="it${p.cx?" cxd":""}"><div class="hd"><b>${esc(p.name)}</b>${badge(p)}</div>
+ <div class="ln">${esc(p.course)} · ${esc(md(p.at))} 제출${p.stf?` <span class="tg stf">👩‍🏫 강사 ${esc(p.stf)}</span>`:""}</div>
  <div class="amt">${esc(won(p.amt))} <small>${esc(p.pay)}${disc?" · "+esc(disc):""}</small></div>
  <div class="ln">${wish?"희망 "+esc(wish):""}${p.ch?(wish?" · ":"")+"알게 된 경로 "+esc(p.ch):""}${p.guard?"<br>보호자 "+esc(p.guard):""}</div>
  ${p.note?`<div class="nt">매출현황 메모: ${esc(p.note)}</div>`:""}
- ${p.done?`<div class="nt">${esc(p.done)}${p.rcpt?" · 영수증 "+esc(p.rcpt):""}</div>`:""}
- <div class="bt">${tel?`<a href="tel:${tel}">📞 전화</a>`:""}${p.done?`<button class="g" data-undo="${i}">처리 전으로 되돌리기</button>`:`<button class="y" data-ok="${i}">${p.pay==="카드"?"결제 완료 표시":"입금 확인 표시"}</button>`}</div></div>`}
+ ${p.done?`<div class="nt">${esc(p.done)}${p.rcpt?" · 영수증 "+esc(p.rcpt):""}</div>`:""}${p.cx?`<div class="nt">${esc(p.cx)} · 매출현황 등록결과 '취소' · 매출에서 빠짐</div>`:""}
+ <div class="bt">${tel?`<a href="tel:${tel}">📞 전화</a>`:""}${tel&&p.done&&!p.cx?`<a href="${regSms(p,tel)}">💬 문자</a>`:""}${p.cx?`<button class="g" data-uncx="${i}">취소 되돌리기</button>`:p.done?`<button class="g" data-undo="${i}">되돌리기</button>`:`<button class="y" data-ok="${i}">${p.pay==="카드"?"결제 완료 표시":"입금 확인 표시"}</button>`}${p.cx?"":`<button class="x" data-cx="${i}">취소</button>`}</div></div>`}
+/* 등록 완료 안내 문자 (2026-12-10): 완료한 원서에서 바로 보내요 */
+function regSms(p,tel){const c=String(p.course||"").split(/[,\n]/)[0].trim(),sj=c?(/과정$/.test(c)?c:c+" 과정"):"과정";
+ const body="안녕하세요, "+String(p.name||"").trim()+"님.\n바른 국영수학원입니다.\n\n"+sj+" 등록해 주셔서 감사합니다.\n첫 수업에서 반갑게 뵙겠습니다.\n\n학원 앱에서 휴대폰 번호를 넣으시면\n내 수업 일정·자리 확인, 결석 알리기,\n휴학 신청까지 모두 하실 수 있어요.\n\n▶ 내 수업 확인하기\n(학원 앱 주소)\n\n☎ 02-000-0000";
+ return"sms:"+tel+(/iPhone|iPad|iPod/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(body)}
+/* 강사별 등록 현황 (2026-12-11): 강사가 받은 원서 중 입금(결제) 확인을 누른 것만, 확인한 날 기준으로 세요. 원장님이 직접 받은 원서는 빠져요. 원서 링크·원장님 작성은 '원장님 직접' */
+let STP="d";
+function stDraw(){const ymd=new Date(Date.now()+9*3600e3).toISOString().slice(0,10),ym=ymd.slice(0,7),pm=(()=>{const d=new Date(ym+"-01T00:00:00Z");d.setUTCMonth(d.getUTCMonth()-1);return d.toISOString().slice(0,7)})();
+ const ok=L.filter(p=>!p.cx&&String(p.stf||"").trim()&&/^확인\s*\d{4}-\d{2}-\d{2}/.test(String(p.done||""))).map(p=>({p,cd:String(p.done).match(/\d{4}-\d{2}-\d{2}/)[0],who:p.stf||"원장님 직접",amt:Number(String(p.amt||"").replace(/[^\d]/g,""))||0}));
+ const inP=x=>STP==="d"?x.cd===ymd:STP==="m"?x.cd.slice(0,7)===ym:x.cd.slice(0,7)===pm,mon=STP==="p"?pm:ym;
+ const sel=ok.filter(inP),mo=ok.filter(x=>x.cd.slice(0,7)===mon),td=ok.filter(x=>x.cd===ymd),sum=a=>a.reduce((t,x)=>t+x.amt,0);
+ const who=[...new Set(ok.filter(x=>x.cd.slice(0,7)===ym||x.cd.slice(0,7)===pm).map(x=>x.who))].sort((a,b)=>(a==="원장님 직접")-(b==="원장님 직접")||a.localeCompare(b));
+ const ml=+mon.slice(5)+"월";
+ $("list").innerHTML=`<div class="stp">${[["d","오늘"],["m","이번 달"],["p","지난달"]].map(t=>`<button data-stp="${t[0]}" class="${STP===t[0]?"on":""}">${t[1]}</button>`).join("")}</div>
+ <div class="stm"><div><small>오늘 등록</small><b>${td.length}건</b><small>${won(sum(td))||"0원"}</small></div><div><small>${ml} 누적</small><b>${mo.length}건</b><small>${won(sum(mo))||"0원"}</small></div></div>
+ <div class="it"><table class="stt"><tr><th>강사</th><th>오늘</th><th>${ml} 누적</th><th>누적 금액</th></tr>${who.length?who.map(w=>{const a=mo.filter(x=>x.who===w),b=td.filter(x=>x.who===w);return`<tr><td>${esc(w)}</td><td>${b.length}건</td><td>${a.length}건</td><td>${won(sum(a))||"0원"}</td></tr>`}).join(""):`<tr><td colspan="4" style="text-align:center;color:#8a7768">아직 확인된 등록이 없어요</td></tr>`}</table></div>
+ <div class="it"><b>${STP==="d"?"오늘":STP==="m"?"이번 달":"지난달"} 확인된 원서 ${sel.length}건</b>${sel.length?sel.sort((a,b)=>String(b.p.at).localeCompare(String(a.p.at))).map(x=>`<div class="str"><span>${esc(md(x.p.at))} 접수 · ${esc(x.who)}<br><b>${esc(x.p.name)}</b> · ${esc(x.p.course)}</span><em>${esc(won(x.amt))}</em></div>`).join(""):`<p class="msg" style="margin:8px 0 0">없어요.</p>`}<p class="nt" style="margin-top:8px">강사가 받은 원서 중 입금(결제) 확인을 누른 것만, 확인한 날 기준으로 세요. 원장님이 직접 받은 원서는 빠져요. 시간은 원서 접수 시각이에요.</p></div>`;
+ document.querySelectorAll("[data-stp]").forEach(b=>b.onclick=()=>{STP=b.dataset.stp;stDraw()})}
 function draw(){
- const todo=L.filter(p=>!p.done),done=L.filter(p=>p.done);
- $("tabs").innerHTML=[["todo","처리 전 "+todo.length],["wait","링크 보냄·미제출 "+W.length],["done","완료 "+done.length]].map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?"on":""}">${t[1]}</button>`).join("");
+ const todo=L.filter(p=>!p.done&&!p.cx),done=L.filter(p=>p.done&&!p.cx),cxl=L.filter(p=>p.cx);
+ $("tabs").innerHTML=[["todo","처리 전 "+todo.length],["wait","링크 보냄·미제출 "+W.length],["done","완료 "+done.length],["cx","취소 "+cxl.length],["st","강사별 현황"]].map(t=>`<button data-t="${t[0]}" class="${TAB===t[0]?"on":""}">${t[1]}</button>`).join("");
  document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;try{history.replaceState(null,"","#"+(TAB==="todo"?"":TAB))}catch(_){}draw()});
+ if(TAB==="st"){stDraw();return}
  if(TAB==="wait"){$("list").innerHTML=W.length?W.map(w=>`<div class="it"><div class="hd"><b>${esc(w.name||"이름 미입력")}</b><span class="tg w">아직 작성 안 함</span></div><div class="ln">${esc(w.course)} · ${esc(md(w.at))} 링크 보냄</div>${w.base?`<div class="amt">${esc(won(w.base))} <small>할인 전 기준</small></div>`:""}<div class="nt">링크는 보낸 날부터 7일 동안 열려요.</div></div>`).join(""):"<p class='msg'>작성을 기다리는 원서 링크가 없어요.</p>";return}
- const arr=TAB==="done"?done:todo;
- $("list").innerHTML=arr.length?arr.map(p=>card(p,L.indexOf(p))).join(""):`<p class='msg'>${TAB==="done"?"완료한 원서가 없어요.":"처리할 원서가 없어요. 👍"}</p>`;
+ const arr=TAB==="done"?done:TAB==="cx"?cxl:todo;
+ $("list").innerHTML=arr.length?arr.map(p=>card(p,L.indexOf(p))).join(""):`<p class='msg'>${TAB==="done"?"완료한 원서가 없어요.":TAB==="cx"?"취소한 원서가 없어요.":"처리할 원서가 없어요. 👍"}</p>`;
  document.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>mark(+b.dataset.ok,true,b));
  document.querySelectorAll("[data-undo]").forEach(b=>b.onclick=()=>mark(+b.dataset.undo,false,b));
+ document.querySelectorAll("[data-cx]").forEach(b=>b.onclick=()=>askCx(+b.dataset.cx));
+ document.querySelectorAll("[data-uncx]").forEach(b=>b.onclick=()=>doCx(+b.dataset.uncx,false,b));
 }
+/* 원서 취소 (2026-12-09): 확인 창 → 매출현황 등록결과 '취소' · 수강등록 과목 줄 '취소' */
+function askCx(i){const p=L[i];if(!p)return;const d=document.createElement("div");d.className="sh";
+ d.innerHTML=`<div><h3>원서를 취소할까요?</h3><p><b>${esc(p.name)}</b> · ${esc(p.course)} · ${esc(won(p.amt))}</p><ul><li>도착한 입학원서에서 <b>취소</b> 칸으로 옮겨요</li><li>매출현황 이 줄의 등록결과를 <b>취소</b>로 바꿔 매출에서 빠져요 (줄은 지우지 않아요)</li><li>수강등록에 생긴 과목 줄은 상태를 <b>취소</b>로 바꿔요</li><li>잘못 눌렀으면 취소 칸에서 되돌릴 수 있어요</li></ul><div class="bt"><button data-n>닫기</button><button class="r" data-y>원서 취소하기</button></div></div>`;
+ d.onclick=e=>{if(e.target===d||e.target.hasAttribute("data-n"))d.remove()};
+ d.querySelector("[data-y]").onclick=e=>{doCx(i,true,e.target).then(()=>d.remove())};document.body.appendChild(d)}
+async function doCx(i,on,b){const p=L[i];if(!p)return;b.disabled=true;
+ if(window.GJDEMO){p.cx=on?"취소 (체험 화면이라 저장 안 됨)":"";draw();toast(on?"원서를 취소했어요.":"취소를 되돌렸어요.");return}
+ try{const j=await post({a:"apc",row:p.row,on:on?1:0});if(j.ok){p.cx=j.cx;try{localStorage.removeItem("gjsal")}catch(_){}draw();toast(on?(j.sales?"원서를 취소했어요. 매출·수강등록에도 반영했어요.":"원서를 취소했어요. 매출현황 줄은 찾지 못했어요."):"취소를 되돌렸어요.")}else{toast(j.msg||(j.auth===false?"관리자 모드로 다시 들어가 주세요.":"처리하지 못했어요."));b.disabled=false}}
+ catch(e){toast("인터넷 연결을 확인해 주세요.");b.disabled=false}}
 async function mark(i,on,b){const p=L[i];if(!p)return;b.disabled=true;
  if(window.GJDEMO){p.done=on?"확인 (체험 화면이라 저장 안 됨)":"";draw();toast(on?"완료로 옮겼어요.":"처리 전으로 되돌렸어요.");return}
  try{const j=await post({a:"apd",row:p.row,on:on?1:0});if(j.ok){p.done=j.done;draw();toast(on?"완료로 옮겼어요.":"처리 전으로 되돌렸어요.")}else{b.disabled=false;toast(j.auth===false?"관리자 확인이 풀렸어요. 관리자 번호를 다시 넣어 주세요.":(j.msg||"저장하지 못했어요."))}}
  catch(_){b.disabled=false;toast("인터넷 연결을 확인해 주세요.")}}
-function fake(){const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return{ok:true,list:[{row:2,at:d+" 10:12",name:"김가상",tel:"010-0000-1111",course:"고등 국영수 3과목",amt:"980000",pay:"카드",today:"카드 10%",days:"화목",times:"오후",ch:"온라인",note:"원서 링크 접수 · 카드 유선결제 예정",done:""},{row:3,at:d+" 09:40",name:"이가상",tel:"010-0000-2222",course:"중등 수학",amt:"300000",pay:"이체",today:"이체 20%",days:"월화",times:"오전",ch:"전화",note:"원서 링크 접수 · 이체 확인 전 · 입금자 이가상",done:""}],wait:[{at:d+" 08:30",name:"박가상",course:"초등 국영수 3과목",base:520000}]}}
+function fake(){const d=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return{ok:true,list:[{row:2,at:d+" 10:12",name:"김가상",tel:"010-0000-1111",course:"고등 국영수 3과목",amt:"980000",pay:"카드",today:"카드 10%",days:"화목",times:"오후",ch:"온라인",note:"원서 링크 접수 · 카드 유선결제 예정",done:""},{row:3,at:d+" 09:40",name:"이가상",tel:"010-0000-2222",course:"중등 수학",amt:"300000",pay:"이체",today:"이체 20%",days:"월화",times:"오전",ch:"전화",note:"원서 링크 접수 · 이체 확인 전 · 입금자 이가상",done:""},{row:4,at:d+" 16:40",name:"최가상",tel:"010-0000-3333",course:"고등 수학",amt:"336000",pay:"카드",today:"강사 권한 20% (추가 등록)",days:"월수금",times:"저녁",ch:"강사 상담",note:"강사 상담 등록 · 강사 김수진",done:"",stf:"김수진"},{row:5,at:d+" 11:05",name:"정가상",tel:"010-0000-4444",course:"중등 국영수 3과목",amt:"345000",pay:"이체",today:"강사 권한 50%",days:"화목",times:"오후",ch:"강사 상담",note:"강사 상담 등록 · 강사 김수진",done:"확인 "+d+" 12:30",stf:"김수진"},{row:6,at:d+" 09:20",name:"한가상",tel:"010-0000-5555",course:"초등 영어 리딩",amt:"110000",pay:"카드",today:"강사 권한 50%",days:"월수금",times:"오후",ch:"강사 상담",note:"강사 상담 등록 · 강사 이현우",done:"확인 "+d+" 10:00",stf:"이현우"}],wait:[{at:d+" 08:30",name:"박가상",course:"초등 국영수 3과목",base:520000}]}}
 async function load(){
  let j;
  if(window.GJDEMO)j=fake();

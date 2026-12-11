@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="demo.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15233b">
+<title>상담 관리</title>
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;font-family:'Noto Sans KR',sans-serif;color:#15233b}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:20px;margin:4px 0 4px}
+.sub{font-size:13px;color:#5f6b80;margin:0 0 12px;line-height:1.55}
+.back{display:inline-block;margin-bottom:10px;color:#5f6b80;text-decoration:none;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tabs button{border:1.5px solid #dde3ee;background:#fff;border-radius:99px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;color:#5a4636;cursor:pointer}
+.tabs button.on{background:#15233b;color:#fff;border-color:#15233b}
+.srch{display:flex;gap:6px;margin-bottom:10px}
+.srch input{flex:1;border:1.5px solid #dde3ee;border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;background:#fff}
+.btn{border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:900;font-size:14px;cursor:pointer;background:#15233b;color:#fff}
+.btn.y{background:#f9c53a;color:#15233b}.btn.g{background:#fff;color:#15233b;border:1.5px solid #dde3ee}
+.it{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;border:1.5px solid #dde3ee}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hd b{font-size:17px}
+.meta{font-size:13px;color:#5f6b80;margin-top:3px;line-height:1.55}
+.pill{font-size:12px;font-weight:900;padding:3px 9px;border-radius:99px;background:#eee3d6;color:#5a4636;white-space:nowrap}
+.p-wait{background:#e7c46a;color:#4a3300}.p-plan{background:#3d5fb8;color:#fff}.p-done{background:#256b3a;color:#fff}.p-no{background:#ddd;color:#666}
+.memo{font-size:13px;background:#f8f2ea;border-radius:10px;padding:8px 10px;margin-top:8px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.memo small{color:#5f6b80}
+.acts{display:flex;gap:6px;margin-top:10px}
+.acts a,.acts button{flex:1;text-align:center;text-decoration:none;border-radius:10px;padding:9px 0;font-size:13px;font-weight:900;border:1.5px solid #dde3ee;background:#fff;color:#15233b;font-family:inherit;cursor:pointer}
+.acts .e{background:#15233b;color:#fff;border-color:#15233b}
+form.ed{margin-top:10px;border-top:1px dashed #dde3ee;padding-top:10px;display:none}
+form.ed.on{display:block}
+label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px}
+select,input[type=date],input[type=text],input[type=tel],textarea{width:100%;border:1.5px solid #dde3ee;border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;background:#fff}
+textarea{min-height:70px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chips button{border:1.5px solid #dde3ee;background:#fff;border-radius:99px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+.chips button.on{background:#f9c53a;border-color:#f9c53a;font-weight:900}
+#msg{font-size:14px;color:#5f6b80;margin:10px 0}
+.note{font-size:12px;color:#5f6b80;background:#fff8e1;border-radius:10px;padding:8px 10px;margin:0 0 10px;line-height:1.6}
+.newbox{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;border:2px solid #f9c53a;display:none}
+.newbox.on{display:block}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15233b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}
+.sh{position:fixed;inset:0;background:rgba(21,35,59,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}.sh>div{background:#fff;border-radius:22px 22px 0 0;padding:20px 18px 26px;width:100%;max-width:560px}.sh h3{margin:0 0 4px;font-size:19px}.sh p{margin:0 0 12px;font-size:14px;color:#5f6b80}.sh .o{display:block;width:100%;text-align:left;border:1.5px solid #dde3ee;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font:inherit;font-size:15.5px;font-weight:800;color:#15233b;cursor:pointer}.sh .o small{display:block;font-size:12.5px;font-weight:500;color:#5f6b80;margin-top:2px}.sh .o.c{border-color:#d7d3cc;background:#f6f4f0}.sh .x{width:100%;border:0;background:none;color:#5f6b80;font:inherit;font-size:14px;padding:8px;cursor:pointer}.sh .dt{display:none;gap:8px;margin:-2px 0 10px}.sh .dt.on{display:flex}.sh .dt input,.sh .dt select{flex:1;border:1.5px solid #dde3ee;border-radius:12px;padding:10px;font:inherit;font-size:15px}.sh .dt button{border:0;background:#15233b;color:#fff;border-radius:12px;padding:0 16px;font:inherit;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./#student">‹ 학원 앱으로</a>
+<h1>📋 상담 관리</h1>
+<p class="sub">문의마다 진행상태·상담 날짜·메모를 여기서 기록해요. 저장하면 재연락 문자 대상과 상담예정 목록에도 바로 반영돼요.</p>
+
+<div class="tabs" id="tabs">
+<button data-f="todo" class="on">처리할 문의</button>
+<button data-f="soon">오늘·내일 상담 및 등록</button>
+<button data-f="chk">⚠️ 꼭 확인</button>
+<button data-f="all">전체 최근</button>
+<button data-new="1" style="margin-left:auto;background:#f9c53a;border-color:#f9c53a;color:#15233b">＋ 새 문의</button>
+</div>
+<div class="srch"><input id="q" placeholder="이름 또는 전화번호 뒤 4자리" inputmode="search"><button class="btn g" id="qb">찾기</button></div>
+
+<form class="newbox" id="nb">
+<b style="font-size:16px">새 문의 직접 등록</b>
+<p class="sub" style="margin:4px 0 0">전화·방문·카톡으로 받은 문의를 바로 적어 두세요.</p>
+<div class="row2"><div><label>이름</label><input type="text" name="n" required></div><div><label>연락처</label><input type="tel" name="tel" placeholder="010-0000-0000" required></div></div>
+<label>문의 경로</label><div class="chips" data-name="src"><button type="button" class="on">전화</button><button type="button">방문</button><button type="button">카톡</button><button type="button">네이버</button><button type="button">지인 소개</button><button type="button">기타</button></div>
+<label>관심 과정</label><input type="text" name="subj" placeholder="예: 고등 수학, 중등 영어, 내신 대비">
+<div class="row2"><div><label>진행상태</label><select name="st"></select></div><div><label>상담 날짜</label><input type="date" name="d"></div></div>
+<label>상담 시간</label><select name="t"></select>
+<label>메모</label><textarea name="memo"></textarea>
+<label style="display:flex;gap:10px;align-items:flex-start;background:#fff4dc;border:1.5px solid #f3b43c;border-radius:10px;padding:10px;margin-top:10px;font-weight:400;cursor:pointer"><input type="checkbox" name="priv" style="width:20px;height:20px;flex:none;margin:1px 0 0"><span><b>📌 관리자 체크만 (시트에 올리지 않음)</b><br><small style="color:#26406a">기존 수강생 통화처럼 나만 챙길 일정이에요. 상담문의DB·재연락·상담예정에 안 들어가고 자동 문자도 나가지 않아요.</small></span></label>
+<div class="acts"><button type="button" data-cancel="1">취소</button><button type="submit" class="e">등록</button></div>
+</form>
+
+<div id="msg">불러오는 중...</div>
+<div id="list"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const API="https://script.google.com/macros/s/AKfycbyrBA9Xri4Y8Pq6DbDbLxwt8Rs8w3vf2Sr0VZ21zIxoqg5754JKasoVl4ZiAynYQRlagA/exec";
+const $=id=>document.getElementById(id);
+let TK="";try{TK=localStorage.getItem("gjat")||""}catch(_){}
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=o=>fetch(API,{method:"POST",body:JSON.stringify(Object.assign({k:TK},o))}).then(r=>r.json());
+const ST=["접수대기","재전화요망","부재","상담예정","상담완료","등록예정","등록완료","오류/거부","기타"];
+const TM=["","10:00","10:30","11:00","11:30","12:00","13:00","14:00","14:30","15:00","15:30","16:00","16:30","17:00","18:00","19:00","19:30","20:00","20:30","21:00"];
+const opt=(a,v)=>a.map(x=>`<option value="${esc(x)}"${x===v?" selected":""}>${x?esc(x):"선택 안 함"}</option>`).join("");
+const pc=s=>/접수대기|재전화|부재|앱접수|폼접수/.test(s)?"p-wait":s==="상담예정"?"p-plan":/등록|상담완료/.test(s)?"p-done":/오류/.test(s)?"p-no":"";
+const md=s=>{const m=String(s||"").match(/(\d{4})-(\d{2})-(\d{2})/);return m?Number(m[2])+"/"+Number(m[3]):""};
+let F="todo",L=[],LAST=0;
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",2200)}
+/* 오늘·내일 상담 및 등록 탭의 문자 = 일정 취소 안내 문자 (2026-12-09) */
+const WD="일월화수목금토";
+function smsHref(it){const tel=String(it.tel||"").replace(/[^\d]/g,"");if(F!=="soon"||!it.d)return"sms:"+tel;
+ const d=new Date(String(it.trial&&it.trial.d||it.d).slice(0,10)+"T00:00:00");const tm=it.trial?String(it.trial.time||it.t||"").slice(0,5):String(it.t||"").slice(0,5);
+ const kind=it.trial&&it.st==="무료 체험"?"무료 체험":it.st==="등록예정"?"등록 방문":"방문 상담";
+ const body="[바른 국영수학원]\n\n"+it.n+"님,\n"+(d.getMonth()+1)+"월 "+d.getDate()+"일("+WD[d.getDay()]+")"+(tm?" "+tm:"")+"\n"+kind+" 일정이 취소되었어요.\n\n다시 날짜를 잡고 싶으시면\n이 문자로 편하게 답장 주세요.\n\n☎ 02-000-0000\n학원 앱 (학원 앱 주소)";
+ return"sms:"+tel+(/iPhone|iPad|iPod/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(body)}
+/* 종료 = 등록완료 · 등록예정 · 재연락 · 취소 중 고르기 (2026-12-09) */
+async function saveSt(it,o){const q=Object.assign({a:"css",id:it.id,d:"",t:"",memo:""},o);if(it.noRec)Object.assign(q,{a:"csn",priv:0,n:it.n,tel:it.tel,subj:"무료 체험",src:"무료 체험"});return post(q)}
+function endSheet(i){const it=L[i];if(!it)return;const d=document.createElement("div");d.className="sh";
+ d.innerHTML=`<div><h3>${esc(it.n)} 님 정리하기</h3><p>어떻게 정리할지 골라 주세요.</p>
+ <button class="o" data-k="done">✅ 등록완료<small>등록이 끝났어요 — 지금처럼 등록완료로 기록</small></button>
+ <button class="o" data-k="plan">💳 등록예정<small>날짜를 고르면 그날 '오늘·내일 상담 및 등록'에 다시 나와요</small></button>
+ <div class="dt"><input type="date" value="${esc(String(it.d||"").slice(0,10))}"><select>${opt(TM,"")}</select><button data-k="planok">저장</button></div>
+ <button class="o" data-k="re">🔁 재연락<small>재연락 문자 발송 대상으로 돌려요</small></button>
+ <button class="o c" data-k="end">⛔ 취소<small>지금처럼 회색으로 종료 · 재연락 문자도 멈춰요</small></button>
+ <button class="x" data-k="x">닫기</button></div>`;
+ document.body.appendChild(d);
+ d.onclick=async e=>{if(e.target===d){d.remove();return}const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+  if(k==="x"){d.remove();return}
+  if(k==="plan"){d.querySelector(".dt").classList.toggle("on");return}
+  if(k==="end"){if(it.noRec){toast("먼저 기록하기로 한 번 저장하면 취소(종료)할 수 있어요");return}
+   const why=prompt(it.n+" 님을 종료할까요?\n재연락 문자가 멈추고 목록에서 빠져요.\n\n종료 이유 (선택, 비워도 돼요):","");if(why===null)return;
+   bgSave(()=>post({a:"cse",id:it.id,why:why}),"종료했어요 · 재연락 문자도 멈췄어요","종료하지 못했어요",x=>{x.ended="종료"});return}
+  let o=null,msg="";
+  if(k==="done"){o={st:"등록완료",memo:"정리: 등록완료"};msg="등록완료로 기록했어요"}
+  if(k==="re"){o={st:"재전화요망",memo:"정리: 재연락"};msg="재연락 문자 대상으로 돌렸어요"}
+  if(k==="planok"){const dv=d.querySelector(".dt input").value,tv=d.querySelector(".dt select").value;if(!dv){toast("등록 날짜를 골라 주세요");return}o={st:"등록예정",d:dv,t:tv,memo:"정리: 등록예정"};msg="등록예정으로 옮겼어요 · 그날 다시 보여요"}
+  if(!o)return;bgSave(()=>saveSt(it,o),msg,"저장하지 못했어요",x=>{x.st=o.st;if(o.d){x.d=o.d;x.t=o.t}})};
+ /* 빠른 정리 (2026-12-10): 서버 저장을 기다리지 않고 화면에서 먼저 정리한 뒤, 저장은 뒤에서 해요. 실패하면 원래대로 되돌려요 */
+ function bgSave(run,ok,ng,patch){d.remove();const F0=F,keep=F==="all"||$("q").value.trim(),L0=L.slice(),bak=Object.assign({},it),x=L.indexOf(it);
+  if(keep)patch(it);else if(x>-1)L.splice(x,1);draw();toast("저장하는 중이에요 · 계속 쓰셔도 돼요");
+  run().then(j=>{if(j&&j.ok){toast(ok);cClear();cSet(F,L);setTimeout(()=>{if(!isBusy())load(undefined,1)},1500)}else throw j}).catch(j=>{Object.assign(it,bak);if(F===F0){L=L0;draw()}else cClear();toast((j&&j.msg)||ng)})}
+}
+/* 상황별 문자 (2026-12-10, 지점 통합 앱과 같은 방식): 문자 버튼을 누르면 지금 상태에 맞는 문자를 골라 보여 줘요 */
+const SMK=[["first","첫 문의 안내"],["absent","부재중"],["recall","재연락"],["confirm","상담 일정 확인"],["trial","무료 체험 안내"],["after","상담 후 등록 안내"],["think","고민 중인 분"],["miss","뵙지 못한 분"],["cancel","일정 변경·취소"],["reg","등록 완료 안내"]];
+function smPick(it){if(F==="soon"&&it.d)return"cancel";
+ /* 고민 중인 분 (2026-12-11): 최근 메모에 생각·고민·알아보·상의·비교가 있으면 먼저 골라 둠 */
+ const mm=[it.memoF||""].concat((it.app||[]).slice(-2).map(h=>h.memo||"")).join(" ");if(!it.ended&&!/등록완료|등록 완료/.test(String(it.st||""))&&/생각|고민|알아보|알아본|상의|비교/.test(mm))return"think";const st=String(it.ended?"취소":(it.trial&&it.st==="무료 체험"?"무료 체험":it.st)||"");return /등록완료|등록 완료/.test(st)?"reg":/접수/.test(st)?"first":/부재/.test(st)?"absent":/재전화|재연락/.test(st)?"recall":/체험/.test(st)?"trial":/상담예정|상담 예약|등록예정/.test(st)?"confirm":/상담완료|통화 완료/.test(st)?"after":/취소|종료/.test(st)?"cancel":"first"}
+function smDt(d,t){if(!d)return"(날짜·시간)";const x=new Date(String(d).slice(0,10)+"T00:00:00");if(isNaN(x))return d+(t?" "+t:"");return(x.getMonth()+1)+"월 "+x.getDate()+"일("+WD[x.getDay()]+")"+(t?" "+String(t).slice(0,5):"")}
+function smBody(k,it){const sj=it.subj?String(it.subj).split(/[,\n]/)[0].trim().slice(0,20)+" 과정":"과정",hi="안녕하세요, "+it.n+"님.\n바른 국영수학원입니다.\n\n",end="\n\n▶ 과정 안내 보기\n(학원 앱 주소)\n\n☎ 02-000-0000",adr="○○시 ○○구 ○○로 123, 4층",tri="\n\n▶ 무료 레벨 테스트 신청\n(레벨 테스트 신청 주소)";
+ const isT=!!(it.trial&&it.st==="무료 체험"),when=isT?smDt(it.trial.d||it.d,it.trial.time||it.t):smDt(it.d,it.t),kind=isT?"무료 체험":it.st==="등록예정"?"등록 방문":"방문 상담";
+ return{first:hi+sj+" 문의 주셔서 감사합니다.\n통화 편하신 시간을 답장으로 알려 주시면\n전문 상담 선생님이 연락드리겠습니다."+tri+end,
+ absent:hi+"문의 주신 "+sj+" 안내로 전화드렸는데\n연결이 되지 않았어요.\n편하신 시간을 답장으로 알려 주시면\n전문 상담 선생님이 다시 연락드리겠습니다."+tri+end,
+ recall:hi+"지난번 말씀 주신 대로 다시 연락드려요.\n"+sj+"에 대해 궁금하신 점이 있으시면\n편하신 시간을 답장으로 알려 주세요.\n전문 상담 선생님이 연락드리겠습니다."+tri+end,
+ confirm:hi+kind+" 일정을 안내드려요.\n📅 "+when+"\n📍 "+adr+"\n\n오시기 어려우시면 미리 답장 주세요."+end,
+ trial:hi+"무료 체험 수업 일정을 안내드려요.\n📅 "+smDt(it.trial&&it.trial.d||it.d,it.trial&&it.trial.time||it.t)+"\n📍 "+adr+"\n\n오시기 어려우시면 미리 답장 주세요."+end,
+ think:hi+(it.subj?sj+" ":"")+"상담 주셔서 감사합니다.\n천천히 생각해 보시고,\n다른 곳과도 충분히 비교해 보세요.\n\n비교하실 때 이 세 가지는 꼭 확인해 보세요.\n✔ 학생 수준에 맞춘 반 편성과 교재\n✔ 한 반 인원과 질문할 수 있는 시간\n✔ 성적 관리와 학부모 상담을 꾸준히 해 주는지\n\n직접 보고 결정하실 수 있게\n무료 레벨 테스트와 체험 수업도 준비되어 있어요.\n\n▶ 무료 레벨 테스트 신청\n(레벨 테스트 신청 주소)\n\n궁금한 점이 생기시면\n이 문자로 편하게 답장 주세요."+end,
+ after:hi+"상담 받아 주셔서 감사합니다.\n"+sj+" 등록이나 일정에 대해\n더 궁금하신 점이 있으시면 편하게 답장 주세요.\n전문 상담 선생님이 자세히 안내드리겠습니다."+end,
+ miss:hi+when+" "+kind+(isT?" 수업":"")+" 시간에\n뵙지 못해 혹시나 하는 마음에 연락드려요.\n갑자기 일이 생기셨다면 괜찮습니다.\n\n편하신 날짜와 시간을 답장으로 알려 주시거나\n아래 링크에서 바로 다시 예약해 주세요.\n\n▶ 방문 상담 예약\n(상담 예약 주소)"+end,
+ reg:hi+sj+" 등록해 주셔서 감사합니다.\n첫 수업에서 반갑게 뵙겠습니다.\n\n학원 앱에서 휴대폰 번호를 넣으시면\n내 수업 일정·자리 확인, 결석 알리기,\n휴학 신청까지 모두 하실 수 있어요.\n\n▶ 내 수업 확인하기\n(학원 앱 주소)\n\n☎ 02-000-0000",
+ cancel:hi+when+"\n"+kind+" 일정이 취소되었어요.\n\n다시 날짜를 잡고 싶으시면\n이 문자로 편하게 답장 주세요."+end}[k]}
+(function(){const st=document.createElement("style");st.textContent='#gjSms{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}#gjSms>div{background:#fff;width:100%;max-width:560px;margin:0 auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;color:#2a1d14}#gjSms h4{margin:0 0 2px;font-size:17px}#gjSms .sb{font-size:12.5px;color:#8a7768;margin:0 0 10px}#gjSms .au{background:#fff6dc;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#7a5a10;margin-bottom:10px}#gjSms .au b{color:#15233b}#gjSms .ch{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#gjSms .ch button{border:1.5px solid #e6dacb;background:#faf6f1;border-radius:20px;padding:8px 11px;font:inherit;font-weight:700;font-size:12.5px;color:#2a1d14;cursor:pointer}#gjSms .ch button.on{background:#15233b;color:#fff;border-color:#15233b}#gjSms textarea{width:100%;min-height:250px;border:1.5px solid #e6dacb;border-radius:14px;padding:12px;font:inherit;font-size:16px;line-height:1.6;background:#fdfbf8;color:#2a1d14;resize:vertical;box-sizing:border-box}#gjSms .ht{font-size:11.5px;color:#a08f80;margin:6px 2px 12px}#gjSms .go{display:flex;gap:6px}#gjSms .go button{flex:1;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:800;font-size:14.5px;background:#f3ebe1;color:#2a1d14;cursor:pointer}#gjSms .go button.p{background:#f9c53a;flex:2}';document.head.appendChild(st)})();
+function smOpen(it){const old=document.getElementById("gjSms");if(old)old.remove();const tel=String(it.tel||"").replace(/[^\d]/g,"");let k=smPick(it);const s=document.createElement("div");s.id="gjSms";
+ s.innerHTML='<div><h4></h4><p class="sb"></p><div class="au">지금 상태 <b></b>에 맞는 문자를 골라 놨어요</div><div class="ch">'+SMK.map(x=>'<button type="button" data-gk="'+x[0]+'">'+x[1]+'</button>').join("")+'</div><textarea aria-label="문자 내용"></textarea><p class="ht">이름·과정·일정·학원 앱 주소가 자동으로 들어갔어요. 보내기 전에 고칠 수 있어요.</p><div class="go"><button type="button" data-gx="1">닫기</button><button type="button" class="p" data-gs="1">문자 앱으로 보내기</button></div></div>';
+ s.querySelector("h4").textContent=it.n+"님께 문자";s.querySelector(".sb").textContent=[it.tel,it.subj&&String(it.subj).slice(0,30)].filter(Boolean).join(" · ");s.querySelector(".au b").textContent="'"+(it.ended?"종료":(it.trial&&it.st==="무료 체험"?"무료 체험":it.st)||"문의")+"'";
+ const ta=s.querySelector("textarea");const set=x=>{k=x;ta.value=smBody(x,it);s.querySelectorAll("[data-gk]").forEach(b=>b.classList.toggle("on",b.dataset.gk===x))};set(k);
+ s.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("button");if(!b){if(e.target===s)s.remove();return}
+  if(b.dataset.gk){set(b.dataset.gk);return}if(b.dataset.gx){s.remove();return}
+  if(b.dataset.gs){s.remove();location.href="sms:"+tel+(/iPhone|iPad|iPod/.test(navigator.userAgent)?"&":"?")+"body="+encodeURIComponent(ta.value)}});
+ document.body.appendChild(s)}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-sm]");if(!a)return;const it=L[+a.dataset.sm];if(!it)return;e.preventDefault();e.stopPropagation();smOpen(it)},true);
+function card(it,i){
+ if(it.trial&&!it.trial.d)it.trial.d=it.d;
+ const app=(it.app||[]).slice().reverse().map(h=>`<div>· ${esc(md(h.at))} ${esc(h.at.slice(11))} <b>${esc(h.st)}</b>${h.d?" ("+esc(md(h.d))+(h.t?" "+esc(h.t):"")+")":""} ${esc(h.memo)}</div>`).join("");
+ const tel=String(it.tel||"");
+ return `<div class="it" data-i="${i}"${it.trial?' style="border-color:#f3d48a;background:#fffaf0"':""}>
+ <div class="hd"><div><b>${esc(it.n)}</b>${it.priv?` <span style="background:#faeeda;color:#633806;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700">📌 시트 미반영</span>`:""} <span style="font-size:13px;color:#5f6b80">${esc(tel)}</span>
+ <div class="meta">${it.at?`접수 ${esc(md(it.at))} ${esc(String(it.at).slice(11))} · ${esc(it.src||it.acc||"")}`:""}${it.subj?"<br>관심: "+esc(String(it.subj).slice(0,60)):""}${it.st==="상담예정"&&it.d?"<br>📅 상담 "+esc(md(it.d))+(it.t?" "+esc(it.t):""):""}${it.st==="등록예정"&&it.d?"<br>💳 등록 예정 "+esc(md(it.d))+(it.t?" "+esc(it.t):""):""}${it.trial?`${it.at?"<br>":""}<span style="color:#26406a;font-weight:700">📝 체험 수업 ${esc(md(it.trial.d))} ${esc(it.trial.time||it.t||"")}${it.trial.room?" · "+esc(it.trial.room):""}</span>${it.trial.memo?" · "+esc(String(it.trial.memo).slice(0,60)):""}`:""}${it.why?`<br><b style="color:#a32d2d">⚠️ ${esc(it.why)}</b>`:""}</div></div>
+ ${it.ended?`<span class="pill" style="background:#f1efe8;color:#444441">⛔ 종료</span>`:it.trial&&it.st==="무료 체험"?`<span class="pill" style="background:#fff4dc;color:#26406a">📝 체험 수업</span>`:`<span class="pill ${pc(it.st)}">${esc(it.st||"-")}</span>`}</div>${it.ended?`<div style="font-size:12px;color:#5f5e5a;margin-top:4px">${esc(it.ended)}</div>`:""}
+ ${it.memoF?`<div class="memo"><small>${it.fms?"FMS":"접수"} 메모 ${esc(md(it.memoAt))}</small><br>${esc(String(it.memoF).slice(0,300))}</div>`:""}
+ ${app?`<div class="memo"><small>앱에 기록한 내용</small>${app}</div>`:""}
+ <div class="acts"><a href="tel:${esc(tel)}">📞 전화</a><a href="${esc(smsHref(it))}" data-sm="${i}">💬 문자</a><button type="button" class="e" data-ed="${i}">기록하기</button>${it.ended?"":`<button type="button" data-end="${i}" style="background:#5f5e5a;border-color:#5f5e5a;color:#fff">⛔ 종료</button>`}</div>
+ <form class="ed" data-f="${i}">
+ <div class="row2"><div><label>진행상태</label><select name="st">${opt(ST,ST.indexOf(it.st)>-1?it.st:"")}</select></div><div><label>상담 날짜</label><input type="date" name="d" value="${esc(it.d||"")}"></div></div>
+ <label>상담 시간</label><select name="t">${opt(TM,String(it.t||"").slice(0,5))}</select>
+ <label>메모</label><textarea name="memo" placeholder="통화 내용, 다음 연락 시점 등"></textarea>
+ <div class="acts"><button type="button" data-x="${i}">닫기</button><button type="submit" class="e">저장</button></div>
+ </form></div>`}
+const GRP=["","상담 날짜가 지났는데 결과 미입력","등록예정인데 날짜가 지났거나 없음","앱·폼 신청 아직 미처리","상담완료 후 등록 안 함 (3~14일)","📌 관리자 체크"];
+function draw(){let h="",g=-1;L.forEach((it,i)=>{if(F==="chk"&&it.grp!==g){g=it.grp;const n=L.filter(x=>x.grp===g).length;h+=`<div style="font-weight:800;color:#993c1d;margin:14px 2px 6px">${esc(GRP[g]||"")} · ${n}</div>`}h+=card(it,i)});$("list").innerHTML=h;
+ $("msg").textContent=L.length?L.length+"건":(F==="todo"?"처리할 문의가 없어요 👍":F==="chk"?"지금 꼭 확인할 사람이 없어요 👍":"해당하는 문의가 없어요")}
+/* 빠른 표시 (2026-12-08): 탭별 마지막 목록을 휴대폰에 저장해 두고 먼저 보여준 뒤, 뒤에서 새 목록으로 바꿈 */
+const CK=f=>"gjcs_"+f;
+function cGet(f){try{const c=JSON.parse(localStorage.getItem(CK(f))||"null");return c&&Array.isArray(c.l)?c:null}catch(_){return null}}
+function cSet(f,l){try{localStorage.setItem(CK(f),JSON.stringify({at:Date.now(),l}))}catch(_){}}
+function cClear(){try{["todo","soon","chk","all"].forEach(f=>localStorage.removeItem(CK(f)))}catch(_){}}
+const isBusy=()=>document.querySelector("form.ed.on")||$("nb").classList.contains("on");
+let REQ=0;
+async function load(s,quiet){
+ if(!TK){$("msg").textContent="학원 앱 수강생 탭에서 관리자 모드로 들어온 뒤 이 화면을 열어 주세요.";return}
+ const my=++REQ,f=F;let cached=false;
+ if(!s&&!quiet){const c=cGet(f);if(c){L=srt(c.l,f);draw();$("msg").textContent=(L.length?L.length+"건 · ":"")+"새로 확인 중...";cached=true}}
+ if(!quiet&&!cached){$("msg").textContent="불러오는 중...";$("list").innerHTML=""}
+ try{const j=await post({a:"csl",f:f,s:s||""});
+  if(my!==REQ)return;
+  if(j.auth===false){cClear();L=[];$("list").innerHTML="";$("msg").textContent="관리자 확인이 끝났어요. 학원 앱에서 관리자 모드로 다시 들어와 주세요.";return}
+  if(!j.ok){$("msg").textContent=j.msg||"불러오지 못했어요.";return}
+  const nl=srt(j.list||[],s?"":f);if(!s)cSet(f,nl);
+  if((cached||quiet)&&isBusy()){$("msg").textContent=L.length+"건";return}
+  const old=new Set(L.map(x=>x.id)),nw=nl.filter(x=>!old.has(x.id)).length;L=nl;LAST=Date.now();draw();if((quiet||cached)&&nw&&old.size)toast("새 문의 "+nw+"건이 들어왔어요");
+  if(!s&&!quiet&&!load.pf){load.pf=1;setTimeout(prefetch,300)}}catch(_){if(my!==REQ)return;$("msg").textContent=cached?L.length+"건 · 인터넷이 느려 저장된 목록을 보여드려요":"불러오지 못했어요. 잠시 후 다시 열어 주세요."}
+}
+/* 시간순 정리 (2026-12-08): 최근 접수가 맨 위 · 오늘·내일은 상담 시간 빠른 순 · 꼭 확인은 묶음 안에서 최근 접수 순 */
+const AT=x=>String(x.at||""),DT=x=>x.d?String(x.d)+" "+String(x.t||"99:99"):"9999";
+function srt(l,f){return l.slice().sort((a,b)=>f==="soon"?(DT(a)<DT(b)?-1:DT(a)>DT(b)?1:AT(b).localeCompare(AT(a))):f==="chk"&&a.grp!==b.grp?(a.grp||0)-(b.grp||0):AT(b).localeCompare(AT(a)))}
+/* 다른 탭도 미리 받아 두기 → 탭을 눌러도 바로 보임 */
+function prefetch(){["todo","soon","chk","all"].filter(f=>f!==F).forEach((f,i)=>setTimeout(()=>post({a:"csl",f:f,s:""}).then(j=>{if(j&&j.ok)cSet(f,srt(j.list||[],f))}).catch(()=>{}),i*400))}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,[data-f]");if(!t)return;
+ if(t.parentElement&&t.parentElement.id==="tabs"){
+  if(t.dataset.new){$("nb").classList.toggle("on");return}
+  [...$("tabs").children].forEach(b=>b.classList.toggle("on",b===t));F=t.dataset.f;$("q").value="";try{history.replaceState(null,"","#"+F);sessionStorage.setItem("gjcs_tab",F)}catch(_){}scrollTo(0,0);load();return}
+ if(t.dataset.end!=null){endSheet(+t.dataset.end);return}
+ if(t.dataset.ed!=null){document.querySelectorAll("form.ed").forEach(f=>f.classList.toggle("on",f.dataset.f===t.dataset.ed&&!f.classList.contains("on")));return}
+ if(t.dataset.x!=null){t.closest("form").classList.remove("on");return}
+ if(t.dataset.cancel){$("nb").classList.remove("on");return}
+ if(t.parentElement&&t.parentElement.classList.contains("chips")){[...t.parentElement.children].forEach(b=>b.classList.toggle("on",b===t));return}
+});
+$("qb").onclick=()=>{const s=$("q").value.trim();if(s)load(s)};
+/* 휴대폰 연락처의 "학원 앱 상담 기록" 링크(?q=전화번호 뒤 4자리)로 들어오면 바로 그 사람을 찾아요 (2026-12-11) */
+try{const q0=new URLSearchParams(location.search).get("q");if(q0){$("q").value=q0.replace(/[^0-9가-힣a-zA-Z]/g,"").slice(0,20);setTimeout(()=>$("qb").click(),600)}}catch(_){}
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("qb").click()}});
+document.addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target,fd=new FormData(f),b=f.querySelector("[type=submit]");
+ if(f.id==="nb"){
+  const o={a:"csn",priv:fd.get("priv")?1:0,n:fd.get("n"),tel:fd.get("tel"),subj:fd.get("subj"),st:fd.get("st"),d:fd.get("d"),t:fd.get("t"),memo:fd.get("memo"),src:(f.querySelector(".chips .on")||{}).textContent||"전화"};
+  b.disabled=true;b.textContent="등록 중...";
+  try{const j=await post(o);if(j.ok){toast(o.priv?"📌 관리자 체크로 등록했어요 (시트 미반영)":"새 문의를 등록했어요");f.reset();f.classList.remove("on");load()}else toast(j.msg||"등록하지 못했어요")}catch(_){toast("등록하지 못했어요")}
+  b.disabled=false;b.textContent="등록";return}
+ const it=L[+f.dataset.f];if(!it)return;
+ const o={a:"css",id:it.id,st:fd.get("st"),d:fd.get("d"),t:fd.get("t"),memo:fd.get("memo")};
+ if(it.noRec)Object.assign(o,{a:"csn",priv:0,n:it.n,tel:it.tel,subj:"무료 체험",src:"무료 체험"}); // 상담문의에 없는 체험자는 기록하면 새 문의로 만들어 이어져요 (2026-12-09)
+ if(!o.st){toast("진행상태를 골라 주세요");return}
+ if(o.st==="상담예정"&&!o.d){toast("상담 날짜를 골라 주세요");return}
+ b.disabled=true;b.textContent="저장 중...";
+ try{const j=await post(o);if(j.ok){toast(it.priv?"저장했어요 (관리자 체크 · 시트 미반영)":"저장했어요 · 재연락·상담예정에도 반영됐어요");
+   it.app=(it.app||[]).concat([{at:new Date(Date.now()+9*36e5).toISOString().slice(0,16).replace("T"," "),st:o.st,d:o.d,t:o.t,memo:o.memo}]);it.st=o.st;it.d=o.d;it.t=o.t;draw();if(!$("q").value.trim())cSet(F,L);if(o.a==="csn")load(undefined,1)}
+  else toast(j.msg||"저장하지 못했어요")}catch(_){toast("저장하지 못했어요")}
+ b.disabled=false;b.textContent="저장";
+});
+$("nb").querySelector("[name=st]").innerHTML=opt(ST,"접수대기");
+$("nb").querySelector("[name=t]").innerHTML=opt(TM,"");
+/* 자동 새로 불러오기 (2026-12-07): 상담문의DB 갱신(09~20시 30분마다, 그 밖 1시간마다) 직후에 맞춰 다시 불러옴 */
+function kst(){return new Date(Date.now()+9*36e5)}
+function isDay(){const h=kst().getUTCHours();return h>=9&&h<20}
+function nextDelay(){const k=kst(),m=k.getUTCMinutes(),s=k.getUTCSeconds();const c=isDay()?[16,46]:[16];for(const x of c)if(x>m)return((x-m)*60-s)*1e3;return((76-m)*60-s)*1e3}
+function autoTick(){const busy=document.querySelector("form.ed.on")||$("nb").classList.contains("on")||$("q").value.trim();
+ if(busy||document.hidden){setTimeout(autoTick,6e4);return}
+ Promise.resolve(load(undefined,1)).finally(()=>setTimeout(autoTick,nextDelay()))}
+setTimeout(autoTick,nextDelay());
+/* 실시간 반영 (2026-12-10): 15초마다 서버의 '바뀜 표시'만 확인하고, FMS나 앱에서 바뀌었으면 바로 새로 불러와요 */
+let CSV="";
+async function stampTick(){let wait=15e3;
+ try{if(TK&&!document.hidden){const j=await post({a:"csv"});const v=(j&&j.v)||"";
+  if(v&&CSV&&v!==CSV){if(isBusy()||$("q").value.trim())wait=5e3;else{CSV=v;await load(undefined,1);setTimeout(prefetch,500)}}
+  else if(v)CSV=v}}catch(_){}
+ setTimeout(stampTick,wait)}
+setTimeout(stampTick,3e3);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&LAST&&Date.now()-LAST>(isDay()?30:60)*6e4&&!document.querySelector("form.ed.on")&&!$("nb").classList.contains("on")&&!$("q").value.trim())load(undefined,1)});
+/* 새로고침해도 보던 탭·위치 그대로 (2026-12-09) */
+(function(){let f="";try{f=(location.hash||"").slice(1)||sessionStorage.getItem("gjcs_tab")||""}catch(_){}
+ if(["todo","soon","chk","all"].indexOf(f)>-1){F=f;[...$("tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.f===f))}
+ let y=0;try{y=+sessionStorage.getItem("gjcs_y_"+F)||0}catch(_){}
+ if(y){const go=()=>{if(document.body.scrollHeight>y+innerHeight*0.5)scrollTo(0,y)};setTimeout(go,60);setTimeout(go,900);setTimeout(go,2500)}
+ addEventListener("pagehide",()=>{try{sessionStorage.setItem("gjcs_y_"+F,String(scrollY))}catch(_){}})})();
+load();
+</script>
+</body>
+</html>
