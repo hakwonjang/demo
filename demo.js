@@ -226,14 +226,14 @@
   function tick() {
     var l = left(), el = document.getElementById('gjdmLeft');
     if (st.end && l <= 0) { endScreen('end'); return; }
-    if (el) el.textContent = st.end ? Math.ceil(l / 60000) + '분 남음' : '확인 중…';
+    if (el) el.textContent = st.free ? '원장님 전용 · 무제한' : st.end ? Math.ceil(l / 60000) + '분 남음' : '확인 중…';
   }
   function verify(first) {
     oFetch('https://script.google.com/macros/s/AKfycbyrBA9Xri4Y8Pq6DbDbLxwt8Rs8w3vf2Sr0VZ21zIxoqg5754JKasoVl4ZiAynYQRlagA/exec?a=dm&t=' + st.t + '&dv=' + st.dv, { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j.ok) { endScreen(j.why || 'none'); return; }
-        st.end = Date.now() + j.left * 1000; if (j.m) st.m = j.m; save();
+        st.end = Date.now() + j.left * 1000; st.free = j.free ? 1 : 0; if (j.m) st.m = j.m; save();
         if (j.left <= 0) { endScreen('end'); return; }
         var cv = document.getElementById('gjdmWait'); if (cv) cv.remove();
         if (document.body) bar(); tick();
